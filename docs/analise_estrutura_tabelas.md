@@ -12,21 +12,21 @@ A exploração inicial identificou nove arquivos CSV:
 
 | Entidade proposta | Arquivo de origem | Registros | Colunas | Finalidade |
 |---|---|---:|---:|---|
-| Customers | `olist_customers_dataset.csv` | 99.441 | 5 | Informações cadastrais e de localização dos clientes. |
-| Orders | `olist_orders_dataset.csv` | 99.441 | 8 | Pedidos, situação e datas do processo de compra e entrega. |
-| Order Items | `olist_order_items_dataset.csv` | 112.650 | 7 | Itens que compõem os pedidos, produtos, vendedores, preço e frete. |
-| Products | `olist_products_dataset.csv` | 32.951 | 9 | Informações descritivas e dimensões dos produtos. |
-| Sellers | `olist_sellers_dataset.csv` | 3.095 | 4 | Informações cadastrais e de localização dos vendedores. |
-| Payments | `olist_order_payments_dataset.csv` | 103.886 | 5 | Informações sobre pagamentos associados aos pedidos. |
-| Reviews | `olist_order_reviews_dataset.csv` | 99.224 | 7 | Notas, comentários e datas das avaliações. |
-| Geolocation | `olist_geolocation_dataset.csv` | 1.000.163 | 5 | Prefixos de CEP e informações geográficas. |
-| Categories | `product_category_name_translation.csv` | 71 | 2 | Correspondência entre nomes de categorias em português e inglês. |
+| Clientes | `olist_customers_dataset.csv` | 99.441 | 5 | Informações cadastrais e de localização dos clientes. |
+| Pedidos | `olist_orders_dataset.csv` | 99.441 | 8 | Pedidos, situação e datas do processo de compra e entrega. |
+| Itens dos pedidos | `olist_order_items_dataset.csv` | 112.650 | 7 | Itens que compõem os pedidos, produtos, vendedores, preço e frete. |
+| Produtos | `olist_products_dataset.csv` | 32.951 | 9 | Informações descritivas e dimensões dos produtos. |
+| Vendedores | `olist_sellers_dataset.csv` | 3.095 | 4 | Informações cadastrais e de localização dos vendedores. |
+| Pagamentos | `olist_order_payments_dataset.csv` | 103.886 | 5 | Informações sobre pagamentos associados aos pedidos. |
+| Avaliações | `olist_order_reviews_dataset.csv` | 99.224 | 7 | Notas, comentários e datas das avaliações. |
+| Geolocalização | `olist_geolocation_dataset.csv` | 1.000.163 | 5 | Prefixos de CEP e informações geográficas. |
+| Categorias | `product_category_name_translation.csv` | 71 | 2 | Correspondência entre nomes de categorias em português e inglês. |
 
 Os arquivos representam diferentes tipos de registros. Portanto, as quantidades não devem ser somadas para determinar o número de pedidos.
 
 ## 3. Análise dos atributos por entidade
 
-### 3.1 Customers — Clientes
+### 3.1 Clientes — Clientes
 
 Arquivo: `olist_customers_dataset.csv`
 
@@ -42,7 +42,7 @@ Arquivo: `olist_customers_dataset.csv`
 
 **Observações:** `customer_unique_id` não deve ser confundido com `customer_id`: uma mesma pessoa pode aparecer associada a diferentes cadastros em pedidos distintos. O prefixo do CEP deve ser tratado como texto para preservar zeros à esquerda.
 
-### 3.2 Orders — Pedidos
+### 3.2 Pedidos — Pedidos
 
 Arquivo: `olist_orders_dataset.csv`
 
@@ -63,7 +63,7 @@ Arquivo: `olist_orders_dataset.csv`
 
 **Observações:** foram identificadas células ausentes nesta tabela na primeira entrega. Campos de data podem não estar preenchidos em todas as situações do pedido.
 
-### 3.3 Order Items — Itens dos pedidos
+### 3.3 Itens dos pedidos — Itens dos pedidos
 
 Arquivo: `olist_order_items_dataset.csv`
 
@@ -83,7 +83,7 @@ Arquivo: `olist_order_items_dataset.csv`
 
 **Observações:** um pedido pode conter vários itens. A combinação `order_id` + `order_item_id` não apresentou duplicações na análise inicial.
 
-### 3.4 Products — Produtos
+### 3.4 Produtos — Produtos
 
 Arquivo: `olist_products_dataset.csv`
 
@@ -105,7 +105,7 @@ Arquivo: `olist_products_dataset.csv`
 
 **Observações:** a primeira entrega identificou 610 produtos sem categoria informada. Os nomes `lenght` são mantidos neste levantamento conforme aparecem no CSV original.
 
-### 3.5 Sellers — Vendedores
+### 3.5 Vendedores — Vendedores
 
 Arquivo: `olist_sellers_dataset.csv`
 
@@ -118,11 +118,11 @@ Arquivo: `olist_sellers_dataset.csv`
 
 **Chave primária candidata:** `seller_id`.
 
-**Campo de ligação identificado:** `seller_id`, presente também em Order Items.
+**Campo de ligação identificado:** `seller_id`, presente também em Itens dos pedidos.
 
 **Observações:** o prefixo do CEP pode ser utilizado na investigação de informações geográficas e deve ser preservado como texto.
 
-### 3.6 Payments — Pagamentos
+### 3.6 Pagamentos — Pagamentos
 
 Arquivo: `olist_order_payments_dataset.csv`
 
@@ -140,7 +140,7 @@ Arquivo: `olist_order_payments_dataset.csv`
 
 **Observações:** um pedido pode possuir mais de um registro de pagamento. A combinação `order_id` + `payment_sequential` não apresentou duplicações na análise inicial.
 
-### 3.7 Reviews — Avaliações
+### 3.7 Avaliações — Avaliações
 
 Arquivo: `olist_order_reviews_dataset.csv`
 
@@ -160,7 +160,7 @@ Arquivo: `olist_order_reviews_dataset.csv`
 
 **Observações:** a primeira entrega identificou 814 ocorrências excedentes de `review_id` repetido. Portanto, não se deve definir esse campo como chave primária antes de investigar os registros. Campos de comentários podem estar vazios sem que isso represente necessariamente um erro.
 
-### 3.8 Geolocation — Geolocalização
+### 3.8 Geolocalização — Geolocalização
 
 Arquivo: `olist_geolocation_dataset.csv`
 
@@ -174,11 +174,11 @@ Arquivo: `olist_geolocation_dataset.csv`
 
 **Chave primária candidata:** pendente de investigação.
 
-**Campos que podem ser utilizados na associação:** prefixos de CEP presentes nas tabelas Customers e Sellers.
+**Campos que podem ser utilizados na associação:** prefixos de CEP presentes nas tabelas Clientes e Vendedores.
 
 **Observações:** um mesmo prefixo de CEP pode aparecer em várias linhas. Assim, `geolocation_zip_code_prefix` isoladamente não deve ser considerado chave primária. A análise de duplicatas exatas ainda não foi concluída na primeira entrega.
 
-### 3.9 Categories — Tradução de categorias
+### 3.9 Categorias — Tradução de categorias
 
 Arquivo: `product_category_name_translation.csv`
 
@@ -189,7 +189,7 @@ Arquivo: `product_category_name_translation.csv`
 
 **Chave primária candidata:** `product_category_name`.
 
-**Campo de ligação identificado:** `product_category_name`, também presente na tabela Products.
+**Campo de ligação identificado:** `product_category_name`, também presente na tabela Produtos.
 
 **Observações:** a primeira entrega identificou 13 produtos com categoria preenchida sem correspondência encontrada na tabela de tradução.
 
@@ -197,15 +197,15 @@ Arquivo: `product_category_name_translation.csv`
 
 | Entidade | Chave primária candidata | Situação |
 |---|---|---|
-| Customers | `customer_id` | Candidata identificada na exploração. |
-| Orders | `order_id` | Candidata identificada na exploração. |
-| Order Items | `order_id` + `order_item_id` | Combinação sem duplicações na análise inicial. |
-| Products | `product_id` | Candidata identificada na exploração. |
-| Sellers | `seller_id` | Candidata identificada na exploração. |
-| Payments | `order_id` + `payment_sequential` | Combinação sem duplicações na análise inicial. |
-| Reviews | A definir | Requer investigação de repetições em `review_id`. |
-| Geolocation | A definir | Prefixo de CEP se repete; unicidade não validada. |
-| Categories | `product_category_name` | Candidata a validar. |
+| Clientes | `customer_id` | Candidata identificada na exploração. |
+| Pedidos | `order_id` | Candidata identificada na exploração. |
+| Itens dos pedidos | `order_id` + `order_item_id` | Combinação sem duplicações na análise inicial. |
+| Produtos | `product_id` | Candidata identificada na exploração. |
+| Vendedores | `seller_id` | Candidata identificada na exploração. |
+| Pagamentos | `order_id` + `payment_sequential` | Combinação sem duplicações na análise inicial. |
+| Avaliações | A definir | Requer investigação de repetições em `review_id`. |
+| Geolocalização | A definir | Prefixo de CEP se repete; unicidade não validada. |
+| Categorias | `product_category_name` | Candidata a validar. |
 
 As propostas devem ser confirmadas por testes de unicidade e valores ausentes antes da implementação das restrições de chave primária no banco.
 
@@ -213,24 +213,24 @@ As propostas devem ser confirmadas por testes de unicidade e valores ausentes an
 
 | Campo | Entidade de origem | Entidade relacionada |
 |---|---|---|
-| `customer_id` | Orders | Customers |
-| `order_id` | Order Items | Orders |
-| `order_id` | Payments | Orders |
-| `order_id` | Reviews | Orders |
-| `product_id` | Order Items | Products |
-| `seller_id` | Order Items | Sellers |
-| `product_category_name` | Products | Categories |
-| Prefixo do CEP | Customers | Geolocation |
-| Prefixo do CEP | Sellers | Geolocation |
+| `customer_id` | Pedidos | Clientes |
+| `order_id` | Itens dos pedidos | Pedidos |
+| `order_id` | Pagamentos | Pedidos |
+| `order_id` | Avaliações | Pedidos |
+| `product_id` | Itens dos pedidos | Produtos |
+| `seller_id` | Itens dos pedidos | Vendedores |
+| `product_category_name` | Produtos | Categorias |
+| Prefixo do CEP | Clientes | Geolocalização |
+| Prefixo do CEP | Vendedores | Geolocalização |
 
 A identificação desses campos é preliminar e não significa que todas as relações já tenham sido formalizadas como chaves estrangeiras. As cardinalidades e as regras de integridade referencial serão definidas e validadas na etapa de relacionamentos.
 
 ## 6. Pontos que exigem investigação complementar
 
-1. **Reviews:** investigar as repetições de `review_id` e avaliar uma chave adequada para identificar cada registro.
-2. **Geolocation:** verificar duplicatas exatas e estudar uma estrutura que considere múltiplas coordenadas associadas a um prefixo de CEP.
-3. **Categories:** validar a unicidade de `product_category_name` e tratar categorias sem correspondência na tradução.
-4. **Customers:** manter a distinção entre `customer_id` e `customer_unique_id`.
+1. **Avaliações:** investigar as repetições de `review_id` e avaliar uma chave adequada para identificar cada registro.
+2. **Geolocalização:** verificar duplicatas exatas e estudar uma estrutura que considere múltiplas coordenadas associadas a um prefixo de CEP.
+3. **Categorias:** validar a unicidade de `product_category_name` e tratar categorias sem correspondência na tradução.
+4. **Clientes:** manter a distinção entre `customer_id` e `customer_unique_id`.
 5. **Tipos de dados:** confirmar os tipos definitivos durante a modelagem lógica e física. Prefixos de CEP devem ser preservados como texto; valores monetários devem utilizar tipo decimal apropriado.
 
 ## 7. Próximas atividades da equipe
