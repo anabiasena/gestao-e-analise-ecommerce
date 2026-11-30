@@ -1,0 +1,8 @@
+﻿pai,filho,campo,pais_total,pais_sem_filhos,pais_com_um_filho,pais_com_varios_filhos,min_filhos_por_pai,max_filhos_por_pai,cardinalidade_observada
+clientes,pedidos,customer_id,99441,0,99441,0,1,1,0..1
+pedidos,itens,order_id,99441,775,88863,9803,0,21,0..N
+produtos,itens,product_id,32951,0,18117,14834,1,527,0..N
+vendedores,itens,seller_id,3095,0,509,2586,1,2033,0..N
+pedidos,pagamentos,order_id,99441,1,96479,2961,0,29,0..N
+pedidos,avaliacoes,order_id,99441,768,98126,547,0,3,0..N
+categorias,produtos,product_category_name,71,0,1,70,1,3029,0..N

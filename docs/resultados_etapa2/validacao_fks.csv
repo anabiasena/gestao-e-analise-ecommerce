@@ -1,0 +1,8 @@
+﻿origem,coluna_origem,destino,coluna_destino,registros_origem,sem_valor,sem_correspondencia,percentual_sem_correspondencia
+pedidos,customer_id,clientes,customer_id,99441,0,0,0.0
+itens,order_id,pedidos,order_id,112650,0,0,0.0
+itens,product_id,produtos,product_id,112650,0,0,0.0
+itens,seller_id,vendedores,seller_id,112650,0,0,0.0
+pagamentos,order_id,pedidos,order_id,103886,0,0,0.0
+avaliacoes,order_id,pedidos,order_id,99224,0,0,0.0
+produtos,product_category_name,categorias,product_category_name,32951,610,13,0.0395

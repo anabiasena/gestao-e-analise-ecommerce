@@ -1,0 +1,12 @@
+﻿entidade,campos,linhas,linhas_com_chave_ausente,repeticoes_excedentes,candidata_valida_nesta_extracao
+clientes,customer_id,99441,0,0,True
+clientes,customer_unique_id,99441,0,3345,False
+pedidos,order_id,99441,0,0,True
+itens,order_id + order_item_id,112650,0,0,True
+produtos,product_id,32951,0,0,True
+vendedores,seller_id,3095,0,0,True
+pagamentos,order_id + payment_sequential,103886,0,0,True
+avaliacoes,review_id,99224,0,814,False
+avaliacoes,review_id + order_id,99224,0,0,True
+categorias,product_category_name,71,0,0,True
+geolocalizacao,geolocation_zip_code_prefix,1000163,0,981148,False
