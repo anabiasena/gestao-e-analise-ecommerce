@@ -350,13 +350,13 @@ A maioria dos prefixos utilizados por Clientes e Vendedores encontra correspond�
 
 Recomenda-se não transformar o arquivo original diretamente em uma tabela cuja PK seja o prefixo do CEP. A estrutura mais fiel ao conteúdo é separar o CEP dos pontos geográficos:
 
-**Tabela Faixas de CEP**
+**Tabela Prefixos de CEP**
 - `cep_prefixo` — PK, um registro por prefixo distinto.
 - Pode armazenar atributos de localização consolidados somente se a regra de consolidação for definida e documentada.
 
 **Tabela Pontos Geográficos**
 - `ponto_geografico_id` — PK artificial (identificador gerado no banco).
-- `cep_prefixo` — FK para Faixas de CEP.
+- `cep_prefixo` — FK para Prefixos de CEP.
 - `latitude`.
 - `longitude`.
 - `cidade`.
@@ -364,7 +364,7 @@ Recomenda-se não transformar o arquivo original diretamente em uma tabela cuja 
 
 Nessa proposta, um prefixo de CEP pode possuir vários pontos geográficos (1:N), preservando as diferentes coordenadas existentes no arquivo. As linhas exatamente duplicadas devem ser removidas durante a preparação dos dados, mas coordenadas distintas do mesmo CEP devem ser preservadas.
 
-As tabelas Clientes e Vendedores podem se relacionar com Faixas de CEP por `customer_zip_code_prefix` e `seller_zip_code_prefix`, respectivamente. Como há prefixos sem correspondência no arquivo geográfico, uma solução consistente é montar Faixas de CEP com a união dos prefixos encontrados em Geolocalização, Clientes e Vendedores. Essa união contém 19.177 prefixos distintos (19.015 presentes na Geolocalização e 162 adicionais usados por Clientes/Vendedores). Os 162 prefixos adicionais podem existir em Faixas de CEP sem nenhum registro filho em Pontos Geográficos, preservando as FKs de Clientes e Vendedores sem inventar coordenadas ou cidades. Outra possibilidade é manter a FK opcional e documentar os registros não associados.
+As tabelas Clientes e Vendedores podem se relacionar com Prefixos de CEP por `customer_zip_code_prefix` e `seller_zip_code_prefix`, respectivamente. Como há prefixos sem correspondência no arquivo geográfico, uma solução consistente é montar Prefixos de CEP com a união dos prefixos encontrados em Geolocalização, Clientes e Vendedores. Essa união contém 19.177 prefixos distintos (19.015 presentes na Geolocalização e 162 adicionais usados por Clientes/Vendedores). Os 162 prefixos adicionais podem existir em Prefixos de CEP sem nenhum registro filho em Pontos Geográficos, preservando as FKs de Clientes e Vendedores sem inventar coordenadas ou cidades. Outra possibilidade é manter a FK opcional e documentar os registros não associados.
 
 ### 10.5 Alternativa simplificada
 
@@ -372,7 +372,7 @@ Se o escopo do trabalho exigir uma tabela geográfica com apenas um registro por
 
 ### 10.6 Decisão recomendada
 
-Para o projeto, recomenda-se manter **Faixas de CEP** e **Pontos Geográficos** como entidades relacionadas 1:N. Essa solução:
+Para o projeto, recomenda-se manter **Prefixos de CEP** e **Pontos Geográficos** como entidades relacionadas 1:N. Essa solução:
 - evita declarar uma chave primária que não é única;
 - preserva as várias coordenadas por prefixo;
 - permite relacionar Clientes e Vendedores ao prefixo;
