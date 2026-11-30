@@ -172,11 +172,11 @@ Arquivo: `olist_geolocation_dataset.csv`
 | `geolocation_city` | Cidade. |
 | `geolocation_state` | Estado. |
 
-**Chave primária candidata:** pendente de investigação.
+**Chave primária candidata:** não definida para o arquivo original. O prefixo de CEP não é único e cada prefixo pode estar associado a vários pontos geográficos.
 
 **Campos que podem ser utilizados na associação:** prefixos de CEP presentes nas tabelas Clientes e Vendedores.
 
-**Observações:** um mesmo prefixo de CEP pode aparecer em várias linhas. Assim, `geolocation_zip_code_prefix` isoladamente não deve ser considerado chave primária. A análise de duplicatas exatas ainda não foi concluída na primeira entrega.
+**Observações:** a validação identificou 261.831 linhas exatamente duplicadas, 19.015 prefixos distintos e até 1.146 registros para um mesmo prefixo. Portanto, `geolocation_zip_code_prefix` isoladamente não pode ser PK da tabela original. A proposta de uso no modelo está detalhada na seção 10.
 
 ### 3.9 Categorias — Tradução de categorias
 
@@ -308,3 +308,75 @@ As cardinalidades observadas devem ser consideradas junto ao significado do neg�
 ### 9.5 Conclusão da validação
 
 Para a estrutura original, os testes sustentam as chaves primárias `customer_id`, `order_id`, `product_id`, `seller_id`, as chaves compostas `order_id` + `order_item_id` e `order_id` + `payment_sequential`, além da chave composta candidata `review_id` + `order_id`. `customer_unique_id` não é único na tabela original e deve ser tratado como identificador de pessoa, podendo fundamentar uma entidade Pessoas separada. A tabela de Geolocalização exige tratamento antes da definição de PK e de uma FK baseada em CEP.
+
+
+## 10. Investigação específica da tabela Geolocalização
+
+A tabela `olist_geolocation_dataset.csv` foi analisada separadamente para identificar o significado das repetições e definir uma forma segura de utilizá-la no modelo relacional.
+
+### 10.1 Resultados da inspeção
+
+| Indicador | Resultado |
+|---|---:|
+| Linhas originais | 1.000.163 |
+| Colunas | 5 |
+| Valores nulos nas cinco colunas | 0 |
+| Linhas exatamente duplicadas | 261.831 |
+| Linhas após remoção de duplicatas exatas | 738.332 |
+| Prefixos de CEP distintos | 19.015 |
+| Prefixos associados a mais de uma linha | 17.972 |
+| Máximo de linhas para um mesmo CEP | 1.146 |
+| Prefixos com mais de um par de coordenadas | 17.781 |
+| Prefixos associados a mais de uma combinação de cidade/estado | 8.559 |
+
+A repetição do prefixo de CEP não é, por si só, um erro: a tabela contém diversos pontos de latitude e longitude associados a um mesmo prefixo. Assim, o arquivo não representa uma tabela simples de um registro por CEP. As duplicatas exatas, por outro lado, são registros repetidos com os mesmos cinco valores e podem ser removidas sem perda de informação distinta.
+
+### 10.2 Inconsistências observadas
+
+Foram encontrados 8 prefixos associados a mais de uma UF. Exemplos incluem `02116` (RN e SP), `04011` (AC e SP) e `80630` (PR e SC). Também há variações de grafia de cidades, como nomes com e sem acentuação.
+
+Esses casos indicam que não é seguro escolher arbitrariamente uma cidade ou UF para cada prefixo sem uma regra de padronização. Antes de produzir uma tabela consolidada por CEP, a equipe deve decidir como tratar os conflitos.
+
+### 10.3 Correspondência com Clientes e Vendedores
+
+| Tabela de origem | Registros com CEP sem correspondência | Prefixos distintos sem correspondência |
+|---|---:|---:|
+| Clientes | 278 | 157 |
+| Vendedores | 7 | 7 |
+
+A maioria dos prefixos utilizados por Clientes e Vendedores encontra correspondência na tabela de Geolocalização, mas não todos. Portanto, uma FK obrigatória e direta para todos os registros não pode ser criada sem tratar os CEPs ausentes ou permitir referência nula/registro de localização não encontrado.
+
+### 10.4 Proposta de utilização no modelo relacional
+
+Recomenda-se não transformar o arquivo original diretamente em uma tabela cuja PK seja o prefixo do CEP. A estrutura mais fiel ao conteúdo é separar o CEP dos pontos geográficos:
+
+**Tabela Faixas de CEP**
+- `cep_prefixo` — PK, um registro por prefixo distinto.
+- Pode armazenar atributos de localização consolidados somente se a regra de consolidação for definida e documentada.
+
+**Tabela Pontos Geográficos**
+- `ponto_geografico_id` — PK artificial (identificador gerado no banco).
+- `cep_prefixo` — FK para Faixas de CEP.
+- `latitude`.
+- `longitude`.
+- `cidade`.
+- `estado`.
+
+Nessa proposta, um prefixo de CEP pode possuir vários pontos geográficos (1:N), preservando as diferentes coordenadas existentes no arquivo. As linhas exatamente duplicadas devem ser removidas durante a preparação dos dados, mas coordenadas distintas do mesmo CEP devem ser preservadas.
+
+As tabelas Clientes e Vendedores podem se relacionar com Faixas de CEP por `customer_zip_code_prefix` e `seller_zip_code_prefix`, respectivamente. Como há prefixos sem correspondência, a carga deve tratar esses casos explicitamente: registrar os CEPs ausentes na tabela de faixas com localização desconhecida, ou manter a FK opcional e documentar os registros não associados. Não se deve inventar coordenadas ou cidades para completar os dados.
+
+### 10.5 Alternativa simplificada
+
+Se o escopo do trabalho exigir uma tabela geográfica com apenas um registro por CEP, é possível criar uma tabela consolidada por prefixo, calculando coordenadas representativas (por exemplo, média ou centroide) e escolhendo cidade/UF por uma regra explícita de padronização. Essa opção reduz o volume e facilita consultas, mas perde a distribuição dos pontos e exige resolver os 8 conflitos de UF. Por isso, a proposta com duas tabelas é mais fiel à informação original.
+
+### 10.6 Decisão recomendada
+
+Para o projeto, recomenda-se manter **Faixas de CEP** e **Pontos Geográficos** como entidades relacionadas 1:N. Essa solução:
+- evita declarar uma chave primária que não é única;
+- preserva as várias coordenadas por prefixo;
+- permite relacionar Clientes e Vendedores ao prefixo;
+- remove apenas duplicatas integralmente repetidas;
+- deixa explícitos os casos de CEP sem correspondência e os conflitos de cidade/UF.
+
+A decisão final deve ser validada com a equipe durante a consolidação do modelo lógico.
