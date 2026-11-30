@@ -1,11 +1,5 @@
 # Análise da Estrutura das Tabelas — Olist
 
-> **Etapa 2 — Levantamento de entidades, atributos e possíveis chaves**  
-> Projeto: Gestão e Análise de E-commerce  
-> Disciplina: Sistemas de Banco de Dados — UFPB  
-> Equipe: Ana Beatriz, Maria Clara e Ayra  
-> Responsável por este levantamento: Ana Beatriz
-
 ## 1. Objetivo
 
 Identificar e documentar as entidades representadas nos arquivos do Brazilian E-Commerce Public Dataset by Olist, seus atributos, possíveis chaves primárias e campos que podem conectar as tabelas. Este levantamento é uma etapa preparatória para a definição dos relacionamentos e a construção do modelo relacional.
