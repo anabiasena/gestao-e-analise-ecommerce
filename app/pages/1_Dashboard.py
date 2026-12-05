@@ -12,35 +12,167 @@ if str(APP_DIR) not in sys.path:
 from data_loader import carregar_dados
 
 
+
+
 # =========================================================
-# CONFIGURAÇÃO VISUAL
+# IDENTIDADE VISUAL OLIST
 # =========================================================
+
+st.set_page_config(
+    page_title="Olist | Dashboard",
+    page_icon="📊",
+    layout="wide"
+)
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+LOGO_PATH = BASE_DIR.parent / "assets" / "olist_logo_branco_2024 1.png"
 
 st.markdown(
     """
     <style>
-        .block-container {
-            padding-top: 1.8rem;
-            padding-bottom: 2.5rem;
-        }
-        .dashboard-subtitle {
-            color: #64748B;
-            font-size: 0.95rem;
-            margin-top: -0.6rem;
-            margin-bottom: 1.4rem;
-        }
-        div[data-testid="stMetric"] {
-            background: #FFFFFF;
-            border: 1px solid #E5EAF3;
-            padding: 16px 18px;
-            border-radius: 12px;
-        }
-        div[data-testid="stMetricLabel"] {
-            color: #64748B;
-        }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Inter', sans-serif;
+    }
+
+    .stApp {
+        background-color: #F3F6FC;
+        color: #101B3F;
+    }
+
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    section[data-testid="stSidebar"] {
+        background-color: #101B3F;
+    }
+
+    section[data-testid="stSidebar"] * {
+        color: #FFFFFF;
+    }
+
+    section[data-testid="stSidebar"] [data-testid="stRadio"] label {
+        border-radius: 8px;
+        padding: 7px 10px;
+        transition: background-color 0.2s ease;
+    }
+
+    section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+        background-color: #263A70;
+    }
+
+    .topbar {
+        background: linear-gradient(100deg, #0647E8, #1765F5);
+        padding: 18px 25px;
+        border-radius: 12px;
+        margin-bottom: 28px;
+        color: #FFFFFF;
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 12px rgba(6, 71, 232, 0.12);
+    }
+
+    h1, h2, h3 {
+        color: #101B3F;
+        font-weight: 700;
+    }
+
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        padding: 20px 22px;
+        border-radius: 12px;
+        border: 1px solid #E5EAF3;
+        box-shadow: 0 2px 8px rgba(16, 27, 63, 0.04);
+    }
+
+    div[data-testid="stMetricLabel"] {
+        color: #64748B;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    div[data-testid="stMetricValue"] {
+        color: #0647E8;
+        font-weight: 800;
+    }
+
+    .dashboard-subtitle, .muted-text {
+        color: #64748B;
+        font-size: 13px;
+    }
+
+    .stButton > button,
+    .stDownloadButton > button {
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .stButton > button[kind="primary"] {
+        background-color: #0647E8;
+        color: #FFFFFF;
+        border: 1px solid #0647E8;
+    }
+
+    .stButton > button[kind="primary"]:hover {
+        background-color: #0038C7;
+        border-color: #0038C7;
+    }
+
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="input"] > div {
+        border-radius: 8px;
+    }
+
+    hr {
+        border-color: #E5EAF3;
+    }
     </style>
     """,
     unsafe_allow_html=True,
+)
+
+
+# =========================================================
+# MENU LATERAL PADRONIZADO
+# =========================================================
+
+with st.sidebar:
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    if LOGO_PATH.exists():
+        st.image(str(LOGO_PATH), width=150)
+    else:
+        st.markdown(
+            "<h2 style='color:white;'>olist</h2>",
+            unsafe_allow_html=True
+        )
+
+    st.caption("SISTEMA DE GESTÃO")
+    st.divider()
+
+    st.markdown("**NAVEGAÇÃO**")
+    st.page_link("Home.py", label="📊 Dashboard")
+    st.page_link("pages/2_Pedidos.py", label="🛒 Pedidos")
+    st.page_link("pages/3_Produtos.py", label="📦 Produtos")
+    st.page_link("pages/4_Clientes.py", label="👥 Clientes")
+    st.page_link("pages/5_Vendedores.py", label="🏪 Vendedores")
+    st.page_link("pages/6_Categorias.py", label="🗂️ Categorias")
+
+    st.divider()
+    st.caption("Projeto acadêmico | UFPB")
+
+
+# =========================================================
+# CABEÇALHO PRINCIPAL
+# =========================================================
+
+st.markdown(
+    '<div class="topbar">ADMIN PANEL | GESTÃO E ANÁLISE</div>',
+    unsafe_allow_html=True
 )
 
 
