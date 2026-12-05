@@ -12,6 +12,10 @@ st.set_page_config(page_title="Olist | Gestão", page_icon="📊", layout="wide"
 BASE_DIR = Path(__file__).resolve().parents[1]
 LOGO_PATH = BASE_DIR.parent / "assets" / "olist_logo_branco_2024 1.png"
 
+# Exibe a identidade Olist acima do menu de navegação em todas as páginas
+if LOGO_PATH.exists():
+    st.logo(str(LOGO_PATH), size="large")
+
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
