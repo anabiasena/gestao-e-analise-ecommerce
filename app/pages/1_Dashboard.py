@@ -149,7 +149,58 @@ st.markdown(
     hr {
         border-color: #E5EAF3;
     }
-    </style>
+    
+/* SIDEBAR COMPACTA E PADRONIZADA */
+section[data-testid="stSidebar"] {
+    background: #101B3F !important;
+    min-width: 218px !important;
+    max-width: 218px !important;
+}
+section[data-testid="stSidebar"] > div:first-child {
+    padding: 1.15rem 0.85rem 1.25rem 0.85rem !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarNav"] {
+    padding-top: 0.25rem !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarNav"] ul {
+    gap: 0.2rem !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] {
+    border-radius: 8px !important;
+    padding: 0.48rem 0.65rem !important;
+    min-height: 2.25rem !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] p {
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] {
+    background: #263A70 !important;
+    border-left: 3px solid #5B8CFF !important;
+}
+section[data-testid="stSidebar"] [data-testid="stImage"] {
+    margin-top: 0.15rem !important;
+    margin-bottom: 0.15rem !important;
+}
+section[data-testid="stSidebar"] [data-testid="stImage"] img {
+    max-width: 112px !important;
+}
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+    font-size: 0.72rem !important;
+    color: #AAB8D6 !important;
+}
+section[data-testid="stSidebar"] hr {
+    margin: 0.7rem 0 !important;
+    border-color: rgba(255,255,255,0.18) !important;
+}
+@media (max-width: 800px) {
+    section[data-testid="stSidebar"] {
+        min-width: 200px !important;
+        max-width: 200px !important;
+    }
+}
+
+</style>
     """,
     unsafe_allow_html=True,
 )
@@ -160,10 +211,10 @@ st.markdown(
 # =========================================================
 
 with st.sidebar:
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("")
 
     if LOGO_PATH.exists():
-        st.image(str(LOGO_PATH), width=150)
+        st.image(str(LOGO_PATH), width=112)
     else:
         st.markdown(
             "<h2 style='color:white;'>olist</h2>",
