@@ -43,8 +43,30 @@ st.markdown(
     }
 
     .block-container {
-        padding-top: 2rem;
+        padding-top: 1.5rem;
         padding-bottom: 3rem;
+        max-width: 100%;
+    }
+
+    /* Valores dos cards: fonte menor para evitar cortes */
+    div[data-testid="stMetric"] {
+        min-width: 0;
+        padding: 16px 18px;
+    }
+
+    div[data-testid="stMetricValue"] {
+        color: #0647E8;
+        font-size: 1.55rem !important;
+        font-weight: 800;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+        line-height: 1.2;
+    }
+
+    div[data-testid="stMetricValue"] > div {
+        font-size: 1.55rem !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
     }
 
     section[data-testid="stSidebar"] {
@@ -84,21 +106,16 @@ st.markdown(
 
     div[data-testid="stMetric"] {
         background-color: #FFFFFF;
-        padding: 20px 22px;
         border-radius: 12px;
         border: 1px solid #E5EAF3;
         box-shadow: 0 2px 8px rgba(16, 27, 63, 0.04);
+        min-width: 0;
     }
 
     div[data-testid="stMetricLabel"] {
         color: #64748B;
         font-size: 13px;
         font-weight: 500;
-    }
-
-    div[data-testid="stMetricValue"] {
-        color: #0647E8;
-        font-weight: 800;
     }
 
     .dashboard-subtitle, .muted-text {
@@ -154,14 +171,6 @@ with st.sidebar:
 
     st.caption("SISTEMA DE GESTÃO")
     st.divider()
-
-    st.markdown("**NAVEGAÇÃO**")
-    st.page_link("Home.py", label="📊 Dashboard")
-    st.page_link("pages/2_Pedidos.py", label="🛒 Pedidos")
-    st.page_link("pages/3_Produtos.py", label="📦 Produtos")
-    st.page_link("pages/4_Clientes.py", label="👥 Clientes")
-    st.page_link("pages/5_Vendedores.py", label="🏪 Vendedores")
-    st.page_link("pages/6_Categorias.py", label="🗂️ Categorias")
 
     st.divider()
     st.caption("Projeto acadêmico | UFPB")
@@ -286,37 +295,55 @@ avaliacoes["review_score"] = pd.to_numeric(
 # FILTROS
 # =========================================================
 
-st.sidebar.subheader("Filtros do Dashboard")
+st.subheader("Filtros")
+st.caption("Use os filtros abaixo para atualizar os indicadores e gráficos.")
 
 data_min = pedidos_analise["order_purchase_timestamp"].min()
 data_max = pedidos_analise["order_purchase_timestamp"].max()
 
-if pd.notna(data_min) and pd.notna(data_max):
-    periodo = st.sidebar.date_input(
-        "Período de compra",
-        value=(data_min.date(), data_max.date()),
-        min_value=data_min.date(),
-        max_value=data_max.date(),
-    )
-else:
-    periodo = ()
+filtro1, filtro2, filtro3 = st.columns([1.5, 1, 1])
+with filtro1:
+    if pd.notna(data_min) and pd.notna(data_max):
+        periodo = st.date_input(
+            "Período de compra",
+            value=(data_min.date(), data_max.date()),
+            min_value=data_min.date(),
+            max_value=data_max.date(),
+            key="dashboard_periodo",
+        )
+    else:
+        periodo = ()
 
 status_disponiveis = sorted(
     pedidos_analise["order_status"].dropna().unique().tolist()
 )
-status_selecionados = st.sidebar.multiselect(
-    "Status dos pedidos",
-    options=status_disponiveis,
-    default=status_disponiveis,
-)
+with filtro2:
+    status_selecionados = st.multiselect(
+        "Status dos pedidos",
+        options=status_disponiveis,
+        default=status_disponiveis,
+        key="dashboard_status",
+    )
 
 estados_disponiveis = sorted(
     pedidos_analise["customer_state"].dropna().unique().tolist()
 )
-estados_selecionados = st.sidebar.multiselect(
-    "Estado do cliente",
-    options=estados_disponiveis,
-    default=estados_disponiveis,
+with filtro3:
+    estados_selecionados = st.multiselect(
+        "Estado do cliente",
+        options=estados_disponiveis,
+        default=estados_disponiveis,
+        key="dashboard_estado",
+    )
+
+categorias_disponiveis = sorted(
+    itens_analise["categoria_exibicao"].dropna().unique().tolist()
+)
+categorias_selecionadas = st.multiselect(
+    "Categorias de produtos",
+    options=categorias_disponiveis,
+    default=categorias_disponiveis,
+    key="dashboard_categoria",
 )
 
 filtrado = pedidos_analise.copy()
@@ -343,6 +370,16 @@ if estados_selecionados:
     filtrado = filtrado[
         filtrado["customer_state"].isin(estados_selecionados)
     ]
+else:
+    filtrado = filtrado.iloc[0:0]
+
+# A categoria selecionada também restringe os pedidos considerados nos KPIs.
+if categorias_selecionadas:
+    ids_por_categoria = itens_analise.loc[
+        itens_analise["categoria_exibicao"].isin(categorias_selecionadas),
+        "order_id"
+    ].unique()
+    filtrado = filtrado[filtrado["order_id"].isin(ids_por_categoria)]
 else:
     filtrado = filtrado.iloc[0:0]
 
