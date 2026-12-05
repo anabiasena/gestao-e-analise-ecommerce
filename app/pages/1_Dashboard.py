@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 
 import pandas as pd
+import plotly.express as px
 import streamlit as st
 
 # Permite importar data_loader.py, que fica na pasta app/
@@ -425,6 +426,48 @@ col6.metric(
 
 
 # =========================================================
+# CONFIGURAÇÃO DOS GRÁFICOS
+# =========================================================
+
+CORES_OLIST = ["#0647E8", "#2F75FF", "#6EA3FF", "#A9C8FF", "#D7E5FF"]
+
+def estilizar_grafico(fig, altura=360):
+    fig.update_layout(
+        height=altura,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="#FFFFFF",
+        font=dict(family="Inter, sans-serif", color="#101B3F", size=12),
+        margin=dict(l=12, r=18, t=28, b=12),
+        hoverlabel=dict(
+            bgcolor="#101B3F",
+            bordercolor="#101B3F",
+            font=dict(color="#FFFFFF", family="Inter, sans-serif")
+        ),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1
+        ),
+    )
+    fig.update_xaxes(
+        showgrid=False,
+        zeroline=False,
+        linecolor="#E5EAF3",
+        tickfont=dict(color="#64748B")
+    )
+    fig.update_yaxes(
+        showgrid=True,
+        gridcolor="#EEF2F8",
+        zeroline=False,
+        linecolor="rgba(0,0,0,0)",
+        tickfont=dict(color="#64748B")
+    )
+    return fig
+
+
+# =========================================================
 # EVOLUÇÃO DAS VENDAS
 # =========================================================
 
@@ -452,12 +495,39 @@ if not filtrado.empty:
     graf1, graf2 = st.columns(2)
 
     with graf1:
-        st.caption("Faturamento mensal (produtos, sem frete)")
-        st.line_chart(evolucao.set_index("mes")["faturamento"])
+        st.caption("Faturamento mensal de produtos (sem frete)")
+        fig_receita = px.area(
+            evolucao,
+            x="mes",
+            y="faturamento",
+            markers=True,
+            color_discrete_sequence=["#0647E8"],
+            labels={"mes": "Mês", "faturamento": "Faturamento (R$)"}
+        )
+        fig_receita.update_traces(
+            line=dict(width=3, color="#0647E8"),
+            fillcolor="rgba(6,71,232,0.12)",
+            marker=dict(size=6, color="#0647E8"),
+            hovertemplate="%{x|%b/%Y}<br>Faturamento: R$ %{y:,.2f}<extra></extra>"
+        )
+        fig_receita.update_yaxes(tickprefix="R$ ", tickformat="~s")
+        st.plotly_chart(estilizar_grafico(fig_receita, 350), use_container_width=True)
 
     with graf2:
         st.caption("Quantidade de pedidos por mês")
-        st.bar_chart(evolucao.set_index("mes")["pedidos"])
+        fig_pedidos = px.bar(
+            evolucao,
+            x="mes",
+            y="pedidos",
+            color_discrete_sequence=["#2F75FF"],
+            labels={"mes": "Mês", "pedidos": "Pedidos"}
+        )
+        fig_pedidos.update_traces(
+            marker_line_width=0,
+            hovertemplate="%{x|%b/%Y}<br>Pedidos: %{y:,}<extra></extra>"
+        )
+        fig_pedidos.update_xaxes(tickformat="%b/%y")
+        st.plotly_chart(estilizar_grafico(fig_pedidos, 350), use_container_width=True)
 else:
     st.info("Não há pedidos para os filtros selecionados.")
 
@@ -474,11 +544,25 @@ with esq:
 
     if not filtrado.empty:
         por_status = (
-            filtrado.groupby("order_status")["order_id"]
+            filtrado.groupby("order_status", as_index=False)["order_id"]
             .nunique()
-            .sort_values(ascending=False)
+            .sort_values("order_id", ascending=True)
         )
-        st.bar_chart(por_status)
+        fig_status = px.pie(
+            por_status,
+            names="order_status",
+            values="order_id",
+            hole=0.62,
+            color_discrete_sequence=CORES_OLIST,
+            labels={"order_status": "Status", "order_id": "Pedidos"}
+        )
+        fig_status.update_traces(
+            textposition="inside",
+            textinfo="percent",
+            hovertemplate="%{label}<br>Pedidos: %{value:,}<br>Participação: %{percent}<extra></extra>"
+        )
+        fig_status.update_layout(showlegend=True)
+        st.plotly_chart(estilizar_grafico(fig_status, 360), use_container_width=True)
     else:
         st.info("Sem dados para exibir.")
 
@@ -487,11 +571,27 @@ with dir:
 
     if not filtrado.empty:
         por_estado = (
-            filtrado.groupby("customer_state")["receita"]
+            filtrado.groupby("customer_state", as_index=False)["receita"]
             .sum()
-            .sort_values(ascending=False)
+            .sort_values("receita", ascending=True)
+            .tail(10)
         )
-        st.bar_chart(por_estado)
+        fig_estado = px.bar(
+            por_estado,
+            x="receita",
+            y="customer_state",
+            orientation="h",
+            color="receita",
+            color_continuous_scale=["#D7E5FF", "#0647E8"],
+            labels={"customer_state": "Estado", "receita": "Faturamento (R$)"}
+        )
+        fig_estado.update_layout(coloraxis_showscale=False)
+        fig_estado.update_traces(
+            marker_line_width=0,
+            hovertemplate="%{y}<br>Faturamento: R$ %{x:,.2f}<extra></extra>"
+        )
+        fig_estado.update_xaxes(tickprefix="R$ ", tickformat="~s")
+        st.plotly_chart(estilizar_grafico(fig_estado, 360), use_container_width=True)
     else:
         st.info("Sem dados para exibir.")
 
@@ -510,21 +610,43 @@ if not itens_filtrados.empty:
             faturamento=("price", "sum"),
             itens=("order_item_id", "count")
         )
-        .sort_values("faturamento", ascending=False)
-        .head(10)
-        .set_index("categoria_exibicao")
+        .sort_values("faturamento", ascending=True)
+        .tail(10)
     )
 
-    st.bar_chart(top_categorias["faturamento"])
+    fig_categorias = px.bar(
+        top_categorias,
+        x="faturamento",
+        y="categoria_exibicao",
+        orientation="h",
+        color="faturamento",
+        color_continuous_scale=["#D7E5FF", "#0647E8"],
+        labels={
+            "categoria_exibicao": "Categoria",
+            "faturamento": "Faturamento (R$)"
+        }
+    )
+    fig_categorias.update_layout(coloraxis_showscale=False)
+    fig_categorias.update_traces(
+        marker_line_width=0,
+        hovertemplate="%{y}<br>Faturamento: R$ %{x:,.2f}<extra></extra>"
+    )
+    fig_categorias.update_xaxes(tickprefix="R$ ", tickformat="~s")
+    st.plotly_chart(
+        estilizar_grafico(fig_categorias, max(360, 32 * len(top_categorias))),
+        use_container_width=True
+    )
 
     st.dataframe(
-        top_categorias.rename(
+        top_categorias.sort_values("faturamento", ascending=False).rename(
             columns={
+                "categoria_exibicao": "Categoria",
                 "faturamento": "Faturamento (R$)",
                 "itens": "Quantidade de itens",
             }
         ),
         use_container_width=True,
+        hide_index=True,
     )
 else:
     st.info("Não há itens associados aos pedidos selecionados.")
