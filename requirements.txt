@@ -2,3 +2,5 @@ pandas
 numpy
 streamlit
 psycopg2-binary
+plotly
+
