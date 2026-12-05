@@ -281,11 +281,18 @@ with f3:
     )
 
 f4, f5 = st.columns([2, 1])
+
 with f4:
-    busca = st.text_input(
-        "Buscar pedido ou cliente",
-        placeholder="Digite o ID do pedido ou do cliente...",
-        key="pedidos_busca",
+    ids_pedidos = sorted(
+        pedidos["order_id"].dropna().astype(str).unique().tolist()
+    )
+
+    pedido_selecionado = st.selectbox(
+        "ID do pedido",
+        options=["Todos"] + ids_pedidos,
+        index=0,
+        placeholder="Digite para pesquisar um pedido...",
+        key="filtro_id_pedido"
     )
 with f5:
     limite = st.selectbox(
@@ -356,12 +363,10 @@ if estado_selecionado != "Todos":
         pedidos_filtrados["customer_state"] == estado_selecionado
     ]
 
-if busca.strip():
-    termo = busca.strip().lower()
+if pedido_selecionado != "Todos":
     pedidos_filtrados = pedidos_filtrados[
-        pedidos_filtrados["order_id"].astype(str).str.lower().str.contains(termo, na=False)
-        | pedidos_filtrados["customer_id"].astype(str).str.lower().str.contains(termo, na=False)
-        | pedidos_filtrados["customer_unique_id"].astype(str).str.lower().str.contains(termo, na=False)
+        pedidos_filtrados["order_id"].astype(str)
+        == pedido_selecionado
     ]
 
 pedidos_filtrados = pedidos_filtrados.sort_values(

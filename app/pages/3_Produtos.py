@@ -1,0 +1,943 @@
+
+from pathlib import Path
+import sys
+import uuid
+
+import pandas as pd
+import streamlit as st
+
+
+# =========================================================
+# CONFIGURAÇÃO
+# =========================================================
+
+st.set_page_config(
+    page_title="Olist | Produtos",
+    page_icon="📦",
+    layout="wide"
+)
+
+APP_DIR = Path(__file__).resolve().parents[1]
+
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
+from data_loader import carregar_dados
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+LOGO_PATH = BASE_DIR.parent / "assets" / "olist_logo_branco_2024 1.png"
+
+
+# =========================================================
+# IDENTIDADE VISUAL
+# =========================================================
+
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Inter', sans-serif;
+    }
+
+    .stApp {
+        background-color: #F3F6FC;
+        color: #101B3F;
+    }
+
+    .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 3rem;
+        max-width: 100%;
+    }
+
+    section[data-testid="stSidebar"] {
+        background-color: #101B3F;
+    }
+
+    section[data-testid="stSidebar"] * {
+        color: #FFFFFF;
+    }
+
+    .topbar {
+        background: linear-gradient(100deg, #0647E8, #1765F5);
+        padding: 18px 25px;
+        border-radius: 12px;
+        margin-bottom: 28px;
+        color: #FFFFFF;
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 12px rgba(6, 71, 232, 0.12);
+    }
+
+    h1, h2, h3 {
+        color: #101B3F;
+        font-weight: 700;
+    }
+
+    div[data-testid="stMetric"] {
+        background: #FFFFFF;
+        border: 1px solid #E5EAF3;
+        border-radius: 12px;
+        padding: 16px 18px;
+        box-shadow: 0 2px 8px rgba(16, 27, 63, 0.04);
+        min-width: 0;
+    }
+
+    div[data-testid="stMetricValue"] {
+        color: #0647E8;
+        font-size: 1.5rem !important;
+        font-weight: 800;
+    }
+
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="input"] > div {
+        border-radius: 8px;
+    }
+
+    .muted-text {
+        color: #64748B;
+        font-size: 13px;
+    }
+
+    hr {
+        border-color: #E5EAF3;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+
+# =========================================================
+# MENU LATERAL
+# =========================================================
+
+with st.sidebar:
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    if LOGO_PATH.exists():
+        st.image(str(LOGO_PATH), width=150)
+    else:
+        st.markdown(
+            "<h2 style='color:white;'>olist</h2>",
+            unsafe_allow_html=True
+        )
+
+    st.caption("SISTEMA DE GESTÃO")
+    st.divider()
+    st.caption("Projeto acadêmico | UFPB")
+
+
+st.markdown(
+    '<div class="topbar">ADMIN PANEL | GESTÃO E ANÁLISE</div>',
+    unsafe_allow_html=True
+)
+
+
+# =========================================================
+# CARREGAMENTO DOS DADOS
+# =========================================================
+
+@st.cache_data(show_spinner="Carregando produtos...")
+def obter_dados():
+    return carregar_dados()
+
+
+st.title("Gestão de Produtos")
+
+st.markdown(
+    '<p class="muted-text">'
+    'Consulte, cadastre e gerencie os produtos do e-commerce Olist.'
+    '</p>',
+    unsafe_allow_html=True
+)
+
+try:
+    dados = obter_dados()
+    produtos_originais = dados["produtos"].copy()
+    traducao = dados["traducao_categorias"].copy()
+
+except FileNotFoundError as erro:
+    st.error(
+        "Não foi possível localizar os arquivos CSV. "
+        "Confira a pasta data/raw/."
+    )
+    st.code(str(erro))
+    st.stop()
+
+except Exception as erro:
+    st.error("Erro ao carregar os dados.")
+    st.exception(erro)
+    st.stop()
+
+
+# =========================================================
+# PREPARAÇÃO DOS DADOS
+# =========================================================
+
+colunas_numericas = [
+    "product_name_lenght",
+    "product_description_lenght",
+    "product_photos_qty",
+    "product_weight_g",
+    "product_length_cm",
+    "product_height_cm",
+    "product_width_cm"
+]
+
+for coluna in colunas_numericas:
+    if coluna in produtos_originais.columns:
+        produtos_originais[coluna] = pd.to_numeric(
+            produtos_originais[coluna],
+            errors="coerce"
+        )
+
+produtos_originais["product_category_name"] = (
+    produtos_originais["product_category_name"].fillna("Sem categoria")
+)
+
+produtos_originais["categoria_exibicao"] = (
+    produtos_originais["product_category_name"]
+    .astype(str)
+    .str.replace("_", " ")
+    .str.capitalize()
+)
+
+# Acrescenta a tradução em inglês como informação complementar.
+if {
+    "product_category_name",
+    "product_category_name_english"
+}.issubset(traducao.columns):
+
+    mapa_traducao = dict(
+        zip(
+            traducao["product_category_name"],
+            traducao["product_category_name_english"]
+        )
+    )
+
+    produtos_originais["categoria_ingles"] = (
+        produtos_originais["product_category_name"]
+        .map(mapa_traducao)
+        .fillna("Não traduzida")
+    )
+
+
+# =========================================================
+# SESSION STATE
+# =========================================================
+
+if "produtos_cadastrados" not in st.session_state:
+    st.session_state.produtos_cadastrados = (
+        produtos_originais.copy()
+    )
+
+if "produto_selecionado" not in st.session_state:
+    st.session_state.produto_selecionado = None
+
+if "produto_edicao" not in st.session_state:
+    st.session_state.produto_edicao = None
+
+
+produtos = st.session_state.produtos_cadastrados.copy()
+
+
+# =========================================================
+# FUNÇÕES AUXILIARES
+# =========================================================
+
+def formatar_numero(valor, casas=0):
+    if pd.isna(valor):
+        return "—"
+
+    return (
+        f"{valor:,.{casas}f}"
+        .replace(",", "X")
+        .replace(".", ",")
+        .replace("X", ".")
+    )
+
+
+def obter_produto(produto_id):
+    resultado = produtos[
+        produtos["product_id"].astype(str) == str(produto_id)
+    ]
+
+    if resultado.empty:
+        return None
+
+    return resultado.iloc[0]
+
+
+def formatar_categoria(categoria):
+    if pd.isna(categoria) or categoria == "":
+        return "Sem categoria"
+
+    return str(categoria).replace("_", " ").capitalize()
+
+
+# =========================================================
+# INDICADORES
+# =========================================================
+
+total_produtos = len(produtos)
+
+total_categorias = produtos[
+    "product_category_name"
+].nunique()
+
+peso_medio = produtos["product_weight_g"].mean()
+
+media_fotos = produtos["product_photos_qty"].mean()
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric(
+    "Total de produtos",
+    formatar_numero(total_produtos)
+)
+
+col2.metric(
+    "Categorias cadastradas",
+    formatar_numero(total_categorias)
+)
+
+col3.metric(
+    "Peso médio",
+    f"{formatar_numero(peso_medio, 1)} g"
+)
+
+col4.metric(
+    "Média de fotos",
+    formatar_numero(media_fotos, 1)
+)
+
+
+# =========================================================
+# CADASTRO DE PRODUTO
+# =========================================================
+
+st.divider()
+
+st.subheader("Cadastro de produto")
+
+with st.expander("＋ Cadastrar novo produto"):
+
+    with st.form("form_novo_produto"):
+
+        categorias_existentes = sorted(
+            produtos["product_category_name"]
+            .dropna()
+            .unique()
+            .tolist()
+        )
+
+        categorias_existentes = [
+            c for c in categorias_existentes
+            if c != "Sem categoria"
+        ]
+
+        categoria_nova = st.selectbox(
+            "Categoria",
+            options=categorias_existentes,
+            index=None,
+            placeholder="Selecione uma categoria"
+        )
+
+        st.markdown("**Características do produto**")
+
+        c1, c2, c3 = st.columns(3)
+
+        with c1:
+            peso = st.number_input(
+                "Peso (g)",
+                min_value=0.0,
+                value=0.0,
+                step=10.0
+            )
+
+        with c2:
+            comprimento = st.number_input(
+                "Comprimento (cm)",
+                min_value=0.0,
+                value=0.0,
+                step=1.0
+            )
+
+        with c3:
+            altura = st.number_input(
+                "Altura (cm)",
+                min_value=0.0,
+                value=0.0,
+                step=1.0
+            )
+
+        c4, c5 = st.columns(2)
+
+        with c4:
+            largura = st.number_input(
+                "Largura (cm)",
+                min_value=0.0,
+                value=0.0,
+                step=1.0
+            )
+
+        with c5:
+            fotos = st.number_input(
+                "Quantidade de fotos",
+                min_value=0,
+                value=0,
+                step=1
+            )
+
+        cadastrar = st.form_submit_button(
+            "Cadastrar produto",
+            type="primary",
+            use_container_width=True
+        )
+
+        if cadastrar:
+
+            if categoria_nova is None:
+                st.error("Selecione uma categoria.")
+
+            else:
+
+                novo_produto = {
+                    "product_id": str(uuid.uuid4()),
+                    "product_category_name": categoria_nova,
+                    "product_name_lenght": None,
+                    "product_description_lenght": None,
+                    "product_photos_qty": fotos,
+                    "product_weight_g": peso,
+                    "product_length_cm": comprimento,
+                    "product_height_cm": altura,
+                    "product_width_cm": largura,
+                    "categoria_exibicao": formatar_categoria(
+                        categoria_nova
+                    )
+                }
+
+                st.session_state.produtos_cadastrados = pd.concat(
+                    [
+                        st.session_state.produtos_cadastrados,
+                        pd.DataFrame([novo_produto])
+                    ],
+                    ignore_index=True
+                )
+
+                st.success("Produto cadastrado com sucesso!")
+                st.rerun()
+
+
+# =========================================================
+# FILTROS
+# =========================================================
+
+st.divider()
+st.subheader("Catálogo de produtos")
+
+f1, f2, f3 = st.columns([2, 1.5, 1])
+
+with f1:
+    ids_produtos = sorted(
+    produtos["product_id"]
+    .dropna()
+    .astype(str)
+    .unique()
+    .tolist()
+)
+
+produto_selecionado_filtro = st.selectbox(
+    "ID do produto",
+    options=["Todos"] + ids_produtos,
+    index=0,
+    placeholder="Digite para pesquisar um produto...",
+    key="filtro_id_produto"
+)
+
+with f2:
+    categorias = sorted(
+        produtos["product_category_name"]
+        .dropna()
+        .unique()
+        .tolist()
+    )
+
+    categoria_filtro = st.selectbox(
+        "Categoria",
+        ["Todas"] + categorias
+    )
+
+with f3:
+    quantidade_por_pagina = st.selectbox(
+        "Produtos por página",
+        [10, 25, 50, 100],
+        index=1
+    )
+
+
+# Filtro de peso
+peso_minimo = produtos["product_weight_g"].min()
+peso_maximo = produtos["product_weight_g"].max()
+
+if pd.notna(peso_minimo) and pd.notna(peso_maximo):
+    with st.expander("Mais filtros"):
+        faixa_peso = st.slider(
+            "Faixa de peso (g)",
+            min_value=float(peso_minimo),
+            max_value=float(peso_maximo),
+            value=(float(peso_minimo), float(peso_maximo))
+        )
+else:
+    faixa_peso = None
+
+
+# =========================================================
+# APLICAÇÃO DOS FILTROS
+# =========================================================
+
+produtos_filtrados = produtos.copy()
+
+if produto_selecionado_filtro != "Todos":
+    produtos_filtrados = produtos_filtrados[
+        produtos_filtrados["product_id"].astype(str)
+        == produto_selecionado_filtro
+    ]
+
+if categoria_filtro != "Todas":
+    produtos_filtrados = produtos_filtrados[
+        produtos_filtrados["product_category_name"]
+        == categoria_filtro
+    ]
+
+if faixa_peso is not None:
+    produtos_filtrados = produtos_filtrados[
+        produtos_filtrados["product_weight_g"].between(
+            faixa_peso[0],
+            faixa_peso[1]
+        )
+    ]
+
+total_filtrado = len(produtos_filtrados)
+
+
+# =========================================================
+# PAGINAÇÃO
+# =========================================================
+
+if "pagina_produtos" not in st.session_state:
+    st.session_state.pagina_produtos = 1
+
+total_paginas = max(
+    1,
+    (total_filtrado + quantidade_por_pagina - 1)
+    // quantidade_por_pagina
+)
+
+if st.session_state.pagina_produtos > total_paginas:
+    st.session_state.pagina_produtos = total_paginas
+
+inicio = (
+    st.session_state.pagina_produtos - 1
+) * quantidade_por_pagina
+
+fim = inicio + quantidade_por_pagina
+
+produtos_pagina = produtos_filtrados.iloc[inicio:fim].copy()
+
+
+# =========================================================
+# TABELA DE PRODUTOS
+# =========================================================
+
+st.caption(
+    f"{total_filtrado:,} produtos encontrados."
+    .replace(",", ".")
+)
+
+if produtos_pagina.empty:
+
+    st.info("Nenhum produto encontrado com os filtros selecionados.")
+
+else:
+
+    tabela = produtos_pagina[[
+        "product_id",
+        "categoria_exibicao",
+        "product_weight_g",
+        "product_length_cm",
+        "product_height_cm",
+        "product_width_cm",
+        "product_photos_qty"
+    ]].copy()
+
+    tabela = tabela.rename(columns={
+        "product_id": "ID do produto",
+        "categoria_exibicao": "Categoria",
+        "product_weight_g": "Peso (g)",
+        "product_length_cm": "Comprimento (cm)",
+        "product_height_cm": "Altura (cm)",
+        "product_width_cm": "Largura (cm)",
+        "product_photos_qty": "Fotos"
+    })
+
+    st.dataframe(
+        tabela,
+        use_container_width=True,
+        hide_index=True,
+        height=450,
+        column_config={
+            "ID do produto": st.column_config.TextColumn(
+                "ID do produto",
+                width="large"
+            ),
+            "Categoria": st.column_config.TextColumn(
+                "Categoria",
+                width="medium"
+            ),
+            "Peso (g)": st.column_config.NumberColumn(
+                "Peso (g)",
+                format="%.0f"
+            ),
+            "Comprimento (cm)": st.column_config.NumberColumn(
+                "Comprimento (cm)",
+                format="%.1f"
+            ),
+            "Altura (cm)": st.column_config.NumberColumn(
+                "Altura (cm)",
+                format="%.1f"
+            ),
+            "Largura (cm)": st.column_config.NumberColumn(
+                "Largura (cm)",
+                format="%.1f"
+            )
+        }
+    )
+
+
+# =========================================================
+# CONTROLE DE PÁGINAS
+# =========================================================
+
+if total_filtrado > 0:
+
+    st.write("")
+
+    p1, p2, p3 = st.columns([2, 2, 2])
+
+    with p1:
+        st.caption(
+            f"Página {st.session_state.pagina_produtos} "
+            f"de {total_paginas}"
+        )
+
+    with p2:
+        st.caption(
+            f"Exibindo {len(produtos_pagina)} de "
+            f"{total_filtrado} produtos"
+        )
+
+    with p3:
+        anterior, proxima = st.columns(2)
+
+        with anterior:
+            if st.button(
+                "← Anterior",
+                disabled=st.session_state.pagina_produtos <= 1,
+                use_container_width=True
+            ):
+                st.session_state.pagina_produtos -= 1
+                st.rerun()
+
+        with proxima:
+            if st.button(
+                "Próxima →",
+                disabled=st.session_state.pagina_produtos >= total_paginas,
+                use_container_width=True
+            ):
+                st.session_state.pagina_produtos += 1
+                st.rerun()
+
+
+# =========================================================
+# VISUALIZAÇÃO E GERENCIAMENTO
+# =========================================================
+
+st.divider()
+st.subheader("Detalhes e gerenciamento")
+
+ids_produtos = produtos_filtrados["product_id"].astype(str).tolist()
+
+if not ids_produtos:
+
+    st.info("Não há produtos disponíveis para selecionar.")
+
+else:
+
+    produto_id = st.selectbox(
+        "Selecione um produto",
+        options=ids_produtos,
+        format_func=lambda x: f"Produto {x}",
+        key="produto_detalhe"
+    )
+
+    produto = obter_produto(produto_id)
+
+    if produto is not None:
+
+        st.markdown(f"### Produto {produto_id}")
+
+        d1, d2, d3 = st.columns(3)
+
+        d1.metric(
+            "Categoria",
+            formatar_categoria(
+                produto["product_category_name"]
+            )
+        )
+
+        d2.metric(
+            "Peso",
+            f"{formatar_numero(produto['product_weight_g'])} g"
+        )
+
+        d3.metric(
+            "Quantidade de fotos",
+            formatar_numero(produto["product_photos_qty"])
+        )
+
+        st.markdown("**Dimensões do produto**")
+
+        dim1, dim2, dim3 = st.columns(3)
+
+        dim1.metric(
+            "Comprimento",
+            f"{formatar_numero(produto['product_length_cm'], 1)} cm"
+        )
+
+        dim2.metric(
+            "Altura",
+            f"{formatar_numero(produto['product_height_cm'], 1)} cm"
+        )
+
+        dim3.metric(
+            "Largura",
+            f"{formatar_numero(produto['product_width_cm'], 1)} cm"
+        )
+
+        # -------------------------------------------------
+        # AÇÕES
+        # -------------------------------------------------
+
+        a1, a2, a3 = st.columns(3)
+
+        with a1:
+            editar = st.button(
+                "✏️ Editar produto",
+                use_container_width=True
+            )
+
+        with a2:
+            excluir = st.button(
+                "🗑️ Excluir produto",
+                use_container_width=True
+            )
+
+        with a3:
+            st.download_button(
+                "↓ Exportar produto",
+                data=produto.to_frame().T.to_csv(
+                    index=False,
+                    encoding="utf-8-sig"
+                ),
+                file_name=f"produto_{produto_id}.csv",
+                mime="text/csv",
+                use_container_width=True
+            )
+
+        if editar:
+            st.session_state.produto_edicao = produto_id
+            st.rerun()
+
+        if excluir:
+            st.session_state.produto_edicao = None
+            st.session_state.produto_para_excluir = produto_id
+            st.rerun()
+
+        # -------------------------------------------------
+        # FORMULÁRIO DE EDIÇÃO
+        # -------------------------------------------------
+
+        if st.session_state.produto_edicao == produto_id:
+
+            st.divider()
+            st.markdown("**Editar informações do produto**")
+
+            categorias_edicao = sorted(
+                produtos["product_category_name"]
+                .dropna()
+                .unique()
+                .tolist()
+            )
+
+            categoria_atual = produto["product_category_name"]
+
+            with st.form("form_editar_produto"):
+
+                nova_categoria = st.selectbox(
+                    "Categoria",
+                    categorias_edicao,
+                    index=categorias_edicao.index(categoria_atual)
+                )
+
+                e1, e2, e3 = st.columns(3)
+
+                with e1:
+                    novo_peso = st.number_input(
+                        "Peso (g)",
+                        min_value=0.0,
+                        value=float(produto["product_weight_g"])
+                        if pd.notna(produto["product_weight_g"]) else 0.0
+                    )
+
+                with e2:
+                    novo_comprimento = st.number_input(
+                        "Comprimento (cm)",
+                        min_value=0.0,
+                        value=float(produto["product_length_cm"])
+                        if pd.notna(produto["product_length_cm"]) else 0.0
+                    )
+
+                with e3:
+                    nova_altura = st.number_input(
+                        "Altura (cm)",
+                        min_value=0.0,
+                        value=float(produto["product_height_cm"])
+                        if pd.notna(produto["product_height_cm"]) else 0.0
+                    )
+
+                nova_largura = st.number_input(
+                    "Largura (cm)",
+                    min_value=0.0,
+                    value=float(produto["product_width_cm"])
+                    if pd.notna(produto["product_width_cm"]) else 0.0
+                )
+
+                salvar = st.form_submit_button(
+                    "Salvar alterações",
+                    type="primary",
+                    use_container_width=True
+                )
+
+                if salvar:
+
+                    indice = (
+                        st.session_state.produtos_cadastrados[
+                            "product_id"
+                        ].astype(str) == produto_id
+                    )
+
+                    st.session_state.produtos_cadastrados.loc[
+                        indice, "product_category_name"
+                    ] = nova_categoria
+
+                    st.session_state.produtos_cadastrados.loc[
+                        indice, "product_weight_g"
+                    ] = novo_peso
+
+                    st.session_state.produtos_cadastrados.loc[
+                        indice, "product_length_cm"
+                    ] = novo_comprimento
+
+                    st.session_state.produtos_cadastrados.loc[
+                        indice, "product_height_cm"
+                    ] = nova_altura
+
+                    st.session_state.produtos_cadastrados.loc[
+                        indice, "product_width_cm"
+                    ] = nova_largura
+
+                    st.session_state.produtos_cadastrados.loc[
+                        indice, "categoria_exibicao"
+                    ] = formatar_categoria(nova_categoria)
+
+                    st.session_state.produto_edicao = None
+
+                    st.success("Produto atualizado com sucesso!")
+                    st.rerun()
+
+        # -------------------------------------------------
+        # CONFIRMAÇÃO DE EXCLUSÃO
+        # -------------------------------------------------
+
+        if st.session_state.get("produto_para_excluir") == produto_id:
+
+            st.warning(
+                "Atenção: você está prestes a excluir este produto "
+                "da sessão atual."
+            )
+
+            confirmar = st.checkbox(
+                "Confirmo que desejo excluir este produto.",
+                key=f"confirmar_{produto_id}"
+            )
+
+            c1, c2 = st.columns(2)
+
+            with c1:
+                if st.button(
+                    "Cancelar exclusão",
+                    use_container_width=True
+                ):
+                    st.session_state.produto_para_excluir = None
+                    st.rerun()
+
+            with c2:
+                if st.button(
+                    "Confirmar exclusão",
+                    type="primary",
+                    disabled=not confirmar,
+                    use_container_width=True
+                ):
+
+                    st.session_state.produtos_cadastrados = (
+                        st.session_state.produtos_cadastrados[
+                            st.session_state.produtos_cadastrados[
+                                "product_id"
+                            ].astype(str) != produto_id
+                        ].copy()
+                    )
+
+                    st.session_state.produto_para_excluir = None
+                    st.session_state.produto_edicao = None
+
+                    st.success("Produto excluído da sessão!")
+                    st.rerun()
+
+
+# =========================================================
+# OBSERVAÇÕES
+# =========================================================
+
+st.divider()
+
+with st.expander("Critérios e observações"):
+
+    st.markdown(
+        """
+        - Os produtos são carregados do arquivo original da Olist.
+        - As categorias são apresentadas com uma formatação mais legível.
+        - O peso e as dimensões são apresentados conforme os campos
+          disponíveis na base de dados.
+        - Produtos sem categoria ou sem informações dimensionais
+          são preservados.
+        - Os novos cadastros, edições e exclusões são temporários
+          nesta versão baseada em CSV e sessão do Streamlit.
+        - A persistência definitiva será implementada na integração
+          com PostgreSQL.
+        """
+    )
