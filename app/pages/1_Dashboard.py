@@ -437,7 +437,8 @@ def estilizar_grafico(fig, altura=360):
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="#FFFFFF",
         font=dict(family="Inter, sans-serif", color="#101B3F", size=12),
-        margin=dict(l=12, r=18, t=28, b=12),
+        margin=dict(l=18, r=24, t=42, b=22),
+        bargap=0.38,
         hoverlabel=dict(
             bgcolor="#101B3F",
             bordercolor="#101B3F",
@@ -455,14 +456,18 @@ def estilizar_grafico(fig, altura=360):
         showgrid=False,
         zeroline=False,
         linecolor="#E5EAF3",
-        tickfont=dict(color="#64748B")
+        tickfont=dict(color="#64748B"),
+        ticks="outside",
+        ticklen=4
     )
     fig.update_yaxes(
         showgrid=True,
         gridcolor="#EEF2F8",
         zeroline=False,
         linecolor="rgba(0,0,0,0)",
-        tickfont=dict(color="#64748B")
+        tickfont=dict(color="#64748B"),
+        ticksuffix="",
+        rangemode="tozero"
     )
     return fig
 
@@ -510,8 +515,25 @@ if not filtrado.empty:
             marker=dict(size=6, color="#0647E8"),
             hovertemplate="%{x|%b/%Y}<br>Faturamento: R$ %{y:,.2f}<extra></extra>"
         )
-        fig_receita.update_yaxes(tickprefix="R$ ", tickformat="~s")
-        st.plotly_chart(estilizar_grafico(fig_receita, 350), use_container_width=True)
+        fig_receita.update_yaxes(
+            tickprefix="R$ ",
+            tickformat="~s",
+            title_text=None
+        )
+        fig_receita.update_xaxes(
+            tickformat="%b/%y",
+            nticks=7,
+            title_text=None
+        )
+        fig_receita.update_layout(
+            hovermode="x unified",
+            showlegend=False
+        )
+        st.plotly_chart(
+            estilizar_grafico(fig_receita, 370),
+            use_container_width=True,
+            config={"displayModeBar": False, "responsive": True}
+        )
 
     with graf2:
         st.caption("Quantidade de pedidos por mês")
@@ -526,8 +548,18 @@ if not filtrado.empty:
             marker_line_width=0,
             hovertemplate="%{x|%b/%Y}<br>Pedidos: %{y:,}<extra></extra>"
         )
-        fig_pedidos.update_xaxes(tickformat="%b/%y")
-        st.plotly_chart(estilizar_grafico(fig_pedidos, 350), use_container_width=True)
+        fig_pedidos.update_xaxes(
+            tickformat="%b/%y",
+            nticks=7,
+            title_text=None
+        )
+        fig_pedidos.update_yaxes(title_text=None)
+        fig_pedidos.update_layout(showlegend=False)
+        st.plotly_chart(
+            estilizar_grafico(fig_pedidos, 370),
+            use_container_width=True,
+            config={"displayModeBar": False, "responsive": True}
+        )
 else:
     st.info("Não há pedidos para os filtros selecionados.")
 
@@ -559,10 +591,31 @@ with esq:
         fig_status.update_traces(
             textposition="inside",
             textinfo="percent",
-            hovertemplate="%{label}<br>Pedidos: %{value:,}<br>Participação: %{percent}<extra></extra>"
+            marker=dict(line=dict(color="#FFFFFF", width=3)),
+            hole=0.66,
+            hovertemplate="<b>%{label}</b><br>Pedidos: %{value:,}<br>Participação: %{percent}<extra></extra>"
         )
-        fig_status.update_layout(showlegend=True)
-        st.plotly_chart(estilizar_grafico(fig_status, 360), use_container_width=True)
+        fig_status.update_layout(
+            showlegend=True,
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=-0.12,
+                xanchor="center",
+                x=0.5,
+                font=dict(size=10)
+            ),
+            annotations=[dict(
+                text=f"<b>{int(por_status['order_id'].sum()):,}</b><br><span style='font-size:11px'>pedidos</span>",
+                x=0.5, y=0.5, showarrow=False,
+                font=dict(size=20, color="#101B3F")
+            )]
+        )
+        st.plotly_chart(
+            estilizar_grafico(fig_status, 390),
+            use_container_width=True,
+            config={"displayModeBar": False, "responsive": True}
+        )
     else:
         st.info("Sem dados para exibir.")
 
@@ -585,13 +638,28 @@ with dir:
             color_continuous_scale=["#D7E5FF", "#0647E8"],
             labels={"customer_state": "Estado", "receita": "Faturamento (R$)"}
         )
-        fig_estado.update_layout(coloraxis_showscale=False)
-        fig_estado.update_traces(
-            marker_line_width=0,
-            hovertemplate="%{y}<br>Faturamento: R$ %{x:,.2f}<extra></extra>"
+        fig_estado.update_layout(
+            coloraxis_showscale=False,
+            showlegend=False
         )
-        fig_estado.update_xaxes(tickprefix="R$ ", tickformat="~s")
-        st.plotly_chart(estilizar_grafico(fig_estado, 360), use_container_width=True)
+        fig_estado.update_traces(
+            marker=dict(
+                line=dict(color="#FFFFFF", width=1),
+                cornerradius=6
+            ),
+            hovertemplate="<b>%{y}</b><br>Faturamento: R$ %{x:,.2f}<extra></extra>"
+        )
+        fig_estado.update_xaxes(
+            tickprefix="R$ ",
+            tickformat="~s",
+            title_text=None
+        )
+        fig_estado.update_yaxes(title_text=None)
+        st.plotly_chart(
+            estilizar_grafico(fig_estado, 390),
+            use_container_width=True,
+            config={"displayModeBar": False, "responsive": True}
+        )
     else:
         st.info("Sem dados para exibir.")
 
@@ -626,15 +694,30 @@ if not itens_filtrados.empty:
             "faturamento": "Faturamento (R$)"
         }
     )
-    fig_categorias.update_layout(coloraxis_showscale=False)
-    fig_categorias.update_traces(
-        marker_line_width=0,
-        hovertemplate="%{y}<br>Faturamento: R$ %{x:,.2f}<extra></extra>"
+    fig_categorias.update_layout(
+        coloraxis_showscale=False,
+        showlegend=False
     )
-    fig_categorias.update_xaxes(tickprefix="R$ ", tickformat="~s")
+    fig_categorias.update_traces(
+        marker=dict(
+            line=dict(color="#FFFFFF", width=1),
+            cornerradius=6
+        ),
+        hovertemplate="<b>%{y}</b><br>Faturamento: R$ %{x:,.2f}<extra></extra>"
+    )
+    fig_categorias.update_xaxes(
+        tickprefix="R$ ",
+        tickformat="~s",
+        title_text=None
+    )
+    fig_categorias.update_yaxes(
+        title_text=None,
+        tickfont=dict(size=10)
+    )
     st.plotly_chart(
-        estilizar_grafico(fig_categorias, max(360, 32 * len(top_categorias))),
-        use_container_width=True
+        estilizar_grafico(fig_categorias, max(390, 34 * len(top_categorias))),
+        use_container_width=True,
+        config={"displayModeBar": False, "responsive": True}
     )
 
     st.dataframe(
