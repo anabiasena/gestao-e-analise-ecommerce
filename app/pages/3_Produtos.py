@@ -23,6 +23,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from data_loader import carregar_dados
+from database import executar
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 LOGO_PATH = BASE_DIR.parent / "assets" / "olist_logo_branco_2024 1.png"
@@ -188,6 +189,10 @@ def obter_dados():
 
 
 st.title("Gestão de Produtos")
+
+mensagem_cadastro = st.session_state.pop("mensagem_cadastro_produto", None)
+if mensagem_cadastro:
+    st.success(mensagem_cadastro)
 
 st.markdown(
     '<p class="muted-text">'
@@ -440,38 +445,51 @@ with st.expander("＋ Cadastrar novo produto"):
             use_container_width=True
         )
 
-        if cadastrar:
 
-            if categoria_nova is None:
-                st.error("Selecione uma categoria.")
 
-            else:
-
-                novo_produto = {
-                    "product_id": str(uuid.uuid4()),
-                    "product_category_name": categoria_nova,
-                    "product_name_lenght": None,
-                    "product_description_lenght": None,
-                    "product_photos_qty": fotos,
-                    "product_weight_g": peso,
-                    "product_length_cm": comprimento,
-                    "product_height_cm": altura,
-                    "product_width_cm": largura,
-                    "categoria_exibicao": formatar_categoria(
-                        categoria_nova
-                    )
-                }
-
-                st.session_state.produtos_cadastrados = pd.concat(
-                    [
-                        st.session_state.produtos_cadastrados,
-                        pd.DataFrame([novo_produto])
-                    ],
-                    ignore_index=True
+    # O processamento fica fora do formulário para que o feedback seja
+    # exibido corretamente após o envio.
+    if cadastrar:
+        if categoria_nova is None:
+            st.error("Selecione uma categoria.")
+        else:
+            novo_id = uuid.uuid4().hex
+            try:
+                executar(
+                    """
+                    INSERT INTO olist.produtos (
+                        product_id,
+                        product_category_name,
+                        product_name_lenght,
+                        product_description_lenght,
+                        product_photos_qty,
+                        product_weight_g,
+                        product_length_cm,
+                        product_height_cm,
+                        product_width_cm
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (
+                        novo_id,
+                        categoria_nova,
+                        None,
+                        None,
+                        int(fotos),
+                        int(peso),
+                        int(comprimento),
+                        int(altura),
+                        int(largura),
+                    ),
                 )
-
-                st.success("Produto cadastrado com sucesso!")
+                st.cache_data.clear()
+                st.session_state.pop("produtos_cadastrados", None)
+                st.session_state["mensagem_cadastro_produto"] = (
+                    f"Produto {novo_id} cadastrado no PostgreSQL com sucesso!"
+                )
                 st.rerun()
+            except Exception as erro:
+                st.error("Não foi possível cadastrar o produto no PostgreSQL.")
+                st.exception(erro)
 
 
 # =========================================================
@@ -1002,9 +1020,7 @@ with st.expander("Critérios e observações"):
           disponíveis na base de dados.
         - Produtos sem categoria ou sem informações dimensionais
           são preservados.
-        - Os novos cadastros, edições e exclusões são temporários
-          nesta versão baseada em CSV e sessão do Streamlit.
-        - A persistência definitiva será implementada na integração
-          com PostgreSQL.
+        - Novos produtos são cadastrados diretamente no PostgreSQL.
+        - A edição e a exclusão ainda precisam ser integradas ao banco.
         """
     )
