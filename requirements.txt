@@ -1,1 +1,4 @@
-# Dependências Python serão registradas aqui conforme forem utilizadas.
+pandas
+numpy
+streamlit
+psycopg2-binary
