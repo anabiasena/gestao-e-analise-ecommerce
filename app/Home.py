@@ -18,6 +18,10 @@ st.set_page_config(
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOGO_PATH = BASE_DIR / "assets" / "olist_logo_branco_2024 1.png"
 
+# Logo exibida acima do menu nativo de navegação do Streamlit
+if LOGO_PATH.exists():
+    st.logo(str(LOGO_PATH), size="large")
+
 # =========================================================
 # IDENTIDADE VISUAL OLIST
 # =========================================================
@@ -606,37 +610,6 @@ def popup_excluir(produto_id):
 # =========================================================
 # MENU LATERAL COM ÍCONES PADRONIZADOS
 # =========================================================
-
-with st.sidebar:
-
-    st.markdown("")
-
-    if LOGO_PATH.exists():
-
-        st.image(
-            str(LOGO_PATH),
-            width=150
-        )
-
-    else:
-
-        st.markdown(
-            "<h2 style='color:white;'>olist</h2>",
-            unsafe_allow_html=True
-        )
-
-        st.warning(
-            "Logo não encontrada. Confira o caminho do arquivo."
-        )
-
-    st.caption("SISTEMA DE GESTÃO")
-
-    st.divider()
-
-    # A navegação entre módulos é feita pelo menu nativo do Streamlit.
-    # Mantemos apenas a identidade visual e a identificação do projeto.
-    st.divider()
-    st.caption("Projeto acadêmico | UFPB")
 
 # Esta página inicial corresponde ao módulo de Produtos.
 pagina = "Produtos"
