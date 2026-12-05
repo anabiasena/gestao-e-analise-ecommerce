@@ -281,18 +281,11 @@ with f3:
     )
 
 f4, f5 = st.columns([2, 1])
-
 with f4:
-    ids_pedidos = sorted(
-        pedidos["order_id"].dropna().astype(str).unique().tolist()
-    )
-
-    pedido_selecionado = st.selectbox(
-        "ID do pedido",
-        options=["Todos"] + ids_pedidos,
-        index=0,
-        placeholder="Digite para pesquisar um pedido...",
-        key="filtro_id_pedido"
+    busca = st.text_input(
+        "Buscar cliente",
+        placeholder="Digite o ID do cliente...",
+        key="pedidos_busca",
     )
 with f5:
     limite = st.selectbox(
@@ -302,42 +295,46 @@ with f5:
         key="pedidos_limite",
     )
 
-# Busca de ID com sugestões limitadas para evitar carregar dezenas de milhares
-# de opções no menu suspenso.
-f6, f7 = st.columns([2, 1])
-with f6:
+# A busca por ID só roda quando você confirma, evitando uma execução
+# completa da página a cada caractere digitado.
+with st.form("form_busca_id_pedido"):
     termo_id_pedido = st.text_input(
         "Localizar pedido pelo ID",
         placeholder="Digite ao menos 3 caracteres do ID...",
         key="termo_id_pedido",
     )
+    buscar_pedido = st.form_submit_button("Buscar ID")
 
+if buscar_pedido:
+    st.session_state["termo_id_pedido_aplicado"] = termo_id_pedido.strip()
+
+termo_aplicado_pedido = st.session_state.get("termo_id_pedido_aplicado", "")
 pedido_selecionado_filtro = "Todos"
-with f7:
-    if len(termo_id_pedido.strip()) >= 3:
-        ids_encontrados = pedidos["order_id"].dropna().astype(str)
-        opcoes_pedido = (
-            ids_encontrados[
-                ids_encontrados.str.contains(
-                    termo_id_pedido.strip(),
-                    case=False,
-                    regex=False,
-                )
-            ]
-            .drop_duplicates()
-            .head(50)
-            .tolist()
-        )
-        if opcoes_pedido:
-            pedido_selecionado_filtro = st.selectbox(
-                "Selecione o pedido",
-                options=["Todos"] + opcoes_pedido,
-                key="selecao_pedido_filtro",
+
+if len(termo_aplicado_pedido) >= 3:
+    ids_encontrados = pedidos["order_id"].dropna().astype(str)
+    opcoes_pedido = (
+        ids_encontrados[
+            ids_encontrados.str.contains(
+                termo_aplicado_pedido,
+                case=False,
+                regex=False,
             )
-        else:
-            st.caption("Nenhum pedido encontrado.")
-    elif termo_id_pedido.strip():
-        st.caption("Digite pelo menos 3 caracteres.")
+        ]
+        .drop_duplicates()
+        .head(50)
+        .tolist()
+    )
+    if opcoes_pedido:
+        pedido_selecionado_filtro = st.selectbox(
+            "Selecione o pedido encontrado",
+            options=["Todos"] + opcoes_pedido,
+            key="selecao_pedido_filtro",
+        )
+    else:
+        st.caption("Nenhum pedido encontrado com esse trecho do ID.")
+elif termo_aplicado_pedido:
+    st.caption("Digite pelo menos 3 caracteres para pesquisar.")
 
 pedidos_filtrados = pedidos.copy()
 
@@ -361,12 +358,6 @@ if pedido_selecionado_filtro != "Todos":
 if estado_selecionado != "Todos":
     pedidos_filtrados = pedidos_filtrados[
         pedidos_filtrados["customer_state"] == estado_selecionado
-    ]
-
-if pedido_selecionado != "Todos":
-    pedidos_filtrados = pedidos_filtrados[
-        pedidos_filtrados["order_id"].astype(str)
-        == pedido_selecionado
     ]
 
 pedidos_filtrados = pedidos_filtrados.sort_values(
@@ -467,7 +458,7 @@ st.dataframe(
 st.divider()
 st.subheader("Detalhes do pedido")
 
-ids_disponiveis = pedidos_filtrados["order_id"].astype(str).tolist()
+ids_disponiveis = pedidos_filtrados.head(limite)["order_id"].astype(str).tolist()
 pedido_id = st.selectbox(
     "Selecione um pedido para visualizar os detalhes",
     options=ids_disponiveis,
