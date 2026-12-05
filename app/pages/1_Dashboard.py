@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import sys
 
@@ -322,18 +323,26 @@ filtrado = pedidos_analise.copy()
 
 if len(periodo) == 2:
     inicio = pd.Timestamp(periodo[0])
-    fim = pd.Timestamp(periodo[1]) + pd.Timedelta(days=1) - pd.Timedelta(microseconds=1)
+    fim = (
+        pd.Timestamp(periodo[1])
+        + pd.Timedelta(days=1)
+        - pd.Timedelta(microseconds=1)
+    )
     filtrado = filtrado[
         filtrado["order_purchase_timestamp"].between(inicio, fim)
     ]
 
 if status_selecionados:
-    filtrado = filtrado[filtrado["order_status"].isin(status_selecionados)]
+    filtrado = filtrado[
+        filtrado["order_status"].isin(status_selecionados)
+    ]
 else:
     filtrado = filtrado.iloc[0:0]
 
 if estados_selecionados:
-    filtrado = filtrado[filtrado["customer_state"].isin(estados_selecionados)]
+    filtrado = filtrado[
+        filtrado["customer_state"].isin(estados_selecionados)
+    ]
 else:
     filtrado = filtrado.iloc[0:0]
 
@@ -354,14 +363,34 @@ total_clientes = filtrado["customer_unique_id"].nunique()
 total_itens = int(filtrado["quantidade_itens"].sum())
 
 col1, col2, col3, col4 = st.columns(4)
-col1.metric("Faturamento de produtos", f"R$ {faturamento:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."))
-col2.metric("Pedidos", f"{total_pedidos:,}".replace(",", "."))
-col3.metric("Ticket médio", f"R$ {ticket_medio:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."))
-col4.metric("Clientes", f"{total_clientes:,}".replace(",", "."))
+
+col1.metric(
+    "Faturamento de produtos",
+    f"R$ {faturamento:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+)
+col2.metric(
+    "Pedidos",
+    f"{total_pedidos:,}".replace(",", ".")
+)
+col3.metric(
+    "Ticket médio",
+    f"R$ {ticket_medio:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+)
+col4.metric(
+    "Clientes",
+    f"{total_clientes:,}".replace(",", ".")
+)
 
 col5, col6 = st.columns(2)
-col5.metric("Itens vendidos", f"{total_itens:,}".replace(",", "."))
-col6.metric("Vendedores ativos", f"{itens_filtrados['seller_id'].nunique():,}".replace(",", "."))
+
+col5.metric(
+    "Itens vendidos",
+    f"{total_itens:,}".replace(",", ".")
+)
+col6.metric(
+    "Vendedores ativos",
+    f"{itens_filtrados['seller_id'].nunique():,}".replace(",", ".")
+)
 
 
 # =========================================================
@@ -374,16 +403,27 @@ st.subheader("Evolução das vendas")
 if not filtrado.empty:
     evolucao = (
         filtrado.dropna(subset=["order_purchase_timestamp"])
-        .assign(mes=lambda df: df["order_purchase_timestamp"].dt.to_period("M").dt.to_timestamp())
+        .assign(
+            mes=lambda df: (
+                df["order_purchase_timestamp"]
+                .dt.to_period("M")
+                .dt.to_timestamp()
+            )
+        )
         .groupby("mes", as_index=False)
-        .agg(faturamento=("receita", "sum"), pedidos=("order_id", "nunique"))
+        .agg(
+            faturamento=("receita", "sum"),
+            pedidos=("order_id", "nunique")
+        )
         .sort_values("mes")
     )
 
     graf1, graf2 = st.columns(2)
+
     with graf1:
         st.caption("Faturamento mensal (produtos, sem frete)")
         st.line_chart(evolucao.set_index("mes")["faturamento"])
+
     with graf2:
         st.caption("Quantidade de pedidos por mês")
         st.bar_chart(evolucao.set_index("mes")["pedidos"])
@@ -400,6 +440,7 @@ esq, dir = st.columns(2)
 
 with esq:
     st.subheader("Pedidos por status")
+
     if not filtrado.empty:
         por_status = (
             filtrado.groupby("order_status")["order_id"]
@@ -412,6 +453,7 @@ with esq:
 
 with dir:
     st.subheader("Faturamento por estado")
+
     if not filtrado.empty:
         por_estado = (
             filtrado.groupby("customer_state")["receita"]
@@ -433,12 +475,17 @@ st.subheader("Categorias com maior faturamento")
 if not itens_filtrados.empty:
     top_categorias = (
         itens_filtrados.groupby("categoria_exibicao", as_index=False)
-        .agg(faturamento=("price", "sum"), itens=("order_item_id", "count"))
+        .agg(
+            faturamento=("price", "sum"),
+            itens=("order_item_id", "count")
+        )
         .sort_values("faturamento", ascending=False)
         .head(10)
         .set_index("categoria_exibicao")
     )
+
     st.bar_chart(top_categorias["faturamento"])
+
     st.dataframe(
         top_categorias.rename(
             columns={
@@ -465,7 +512,9 @@ with st.expander("Sobre os indicadores"):
         - **Clientes:** quantidade de pessoas distintas (`customer_unique_id`) associadas aos pedidos filtrados.
         - **Itens vendidos:** quantidade de linhas de itens associadas aos pedidos filtrados.
         - **Vendedores ativos:** quantidade de vendedores distintos com itens nos pedidos filtrados.
-        
-        Os indicadores são calculados a partir dos CSVs originais da Olist. Nesta fase, os dados são carregados localmente; ainda não há conexão com PostgreSQL.
+
+        Os indicadores são calculados a partir dos CSVs originais da Olist.
+        Nesta fase, os dados são carregados localmente; ainda não há conexão
+        com PostgreSQL.
         """
     )
