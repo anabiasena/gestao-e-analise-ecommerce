@@ -929,41 +929,34 @@ else:
                 )
 
                 if salvar:
-
-                    indice = (
-                        st.session_state.produtos_cadastrados[
-                            "product_id"
-                        ].astype(str) == produto_id
-                    )
-
-                    st.session_state.produtos_cadastrados.loc[
-                        indice, "product_category_name"
-                    ] = nova_categoria
-
-                    st.session_state.produtos_cadastrados.loc[
-                        indice, "product_weight_g"
-                    ] = novo_peso
-
-                    st.session_state.produtos_cadastrados.loc[
-                        indice, "product_length_cm"
-                    ] = novo_comprimento
-
-                    st.session_state.produtos_cadastrados.loc[
-                        indice, "product_height_cm"
-                    ] = nova_altura
-
-                    st.session_state.produtos_cadastrados.loc[
-                        indice, "product_width_cm"
-                    ] = nova_largura
-
-                    st.session_state.produtos_cadastrados.loc[
-                        indice, "categoria_exibicao"
-                    ] = formatar_categoria(nova_categoria)
-
-                    st.session_state.produto_edicao = None
-
-                    st.success("Produto atualizado com sucesso!")
-                    st.rerun()
+                    try:
+                        executar(
+                            """
+                            UPDATE olist.produtos
+                            SET product_category_name = %s,
+                                product_weight_g = %s,
+                                product_length_cm = %s,
+                                product_height_cm = %s,
+                                product_width_cm = %s
+                            WHERE product_id = %s
+                            """,
+                            (
+                                nova_categoria,
+                                int(novo_peso),
+                                int(novo_comprimento),
+                                int(nova_altura),
+                                int(nova_largura),
+                                produto_id,
+                            ),
+                        )
+                        st.cache_data.clear()
+                        st.session_state.pop("produtos_cadastrados", None)
+                        st.session_state.produto_edicao = None
+                        st.session_state["mensagem_cadastro_produto"] = "Produto atualizado no PostgreSQL com sucesso!"
+                        st.rerun()
+                    except Exception as erro:
+                        st.session_state["erro_cadastro_produto"] = f"{type(erro).__name__}: {erro}"
+                        st.rerun()
 
         # -------------------------------------------------
         # CONFIRMAÇÃO DE EXCLUSÃO
@@ -973,7 +966,8 @@ else:
 
             st.warning(
                 "Atenção: você está prestes a excluir este produto "
-                "da sessão atual."
+                "permanentemente do PostgreSQL. A exclusão pode ser impedida "
+                "se houver itens de pedidos vinculados."
             )
 
             confirmar = st.checkbox(
@@ -999,19 +993,20 @@ else:
                     use_container_width=True
                 ):
 
-                    st.session_state.produtos_cadastrados = (
-                        st.session_state.produtos_cadastrados[
-                            st.session_state.produtos_cadastrados[
-                                "product_id"
-                            ].astype(str) != produto_id
-                        ].copy()
-                    )
-
-                    st.session_state.produto_para_excluir = None
-                    st.session_state.produto_edicao = None
-
-                    st.success("Produto excluído da sessão!")
-                    st.rerun()
+                    try:
+                        executar(
+                            "DELETE FROM olist.produtos WHERE product_id = %s",
+                            (produto_id,),
+                        )
+                        st.cache_data.clear()
+                        st.session_state.pop("produtos_cadastrados", None)
+                        st.session_state.produto_para_excluir = None
+                        st.session_state.produto_edicao = None
+                        st.session_state["mensagem_cadastro_produto"] = "Produto excluído do PostgreSQL com sucesso!"
+                        st.rerun()
+                    except Exception as erro:
+                        st.session_state["erro_cadastro_produto"] = f"{type(erro).__name__}: {erro}"
+                        st.rerun()
 
 
 # =========================================================
@@ -1031,6 +1026,6 @@ with st.expander("Critérios e observações"):
         - Produtos sem categoria ou sem informações dimensionais
           são preservados.
         - Novos produtos são cadastrados diretamente no PostgreSQL.
-        - A edição e a exclusão ainda precisam ser integradas ao banco.
+        - Cadastro, edição e exclusão são persistidos no PostgreSQL.\n        - A exclusão de produtos vinculados a itens de pedidos é bloqueada pelas chaves estrangeiras.
         """
     )
