@@ -582,27 +582,13 @@ with st.sidebar:
 
     st.divider()
 
-    paginas = {
-        "📊  Dashboard": "Dashboard",
-        "🛒  Pedidos": "Pedidos",
-        "📦  Produtos": "Produtos",
-        "👥  Clientes": "Clientes",
-        "🏪  Vendedores": "Vendedores",
-        "🗂️  Categorias": "Categorias"
-    }
-
-    pagina_selecionada = st.radio(
-        "NAVEGAÇÃO",
-        list(paginas.keys()),
-        index=2,
-        label_visibility="collapsed"
-    )
-
-    pagina = paginas[pagina_selecionada]
-
+    # A navegação entre módulos é feita pelo menu nativo do Streamlit.
+    # Mantemos apenas a identidade visual e a identificação do projeto.
     st.divider()
-
     st.caption("Projeto acadêmico | UFPB")
+
+# Esta página inicial corresponde ao módulo de Produtos.
+pagina = "Produtos"
 
 
 # =========================================================
