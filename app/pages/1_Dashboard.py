@@ -318,10 +318,10 @@ status_disponiveis = sorted(
     pedidos_analise["order_status"].dropna().unique().tolist()
 )
 with filtro2:
-    status_selecionados = st.multiselect(
+    status_selecionado = st.selectbox(
         "Status dos pedidos",
-        options=status_disponiveis,
-        default=status_disponiveis,
+        options=["Todos"] + status_disponiveis,
+        index=0,
         key="dashboard_status",
     )
 
@@ -329,20 +329,20 @@ estados_disponiveis = sorted(
     pedidos_analise["customer_state"].dropna().unique().tolist()
 )
 with filtro3:
-    estados_selecionados = st.multiselect(
+    estado_selecionado = st.selectbox(
         "Estado do cliente",
-        options=estados_disponiveis,
-        default=estados_disponiveis,
+        options=["Todos"] + estados_disponiveis,
+        index=0,
         key="dashboard_estado",
     )
 
 categorias_disponiveis = sorted(
     itens_analise["categoria_exibicao"].dropna().unique().tolist()
 )
-categorias_selecionadas = st.multiselect(
-    "Categorias de produtos",
-    options=categorias_disponiveis,
-    default=categorias_disponiveis,
+categoria_selecionada = st.selectbox(
+    "Categoria de produtos",
+    options=["Todas"] + categorias_disponiveis,
+    index=0,
     key="dashboard_categoria",
 )
 
@@ -359,29 +359,23 @@ if len(periodo) == 2:
         filtrado["order_purchase_timestamp"].between(inicio, fim)
     ]
 
-if status_selecionados:
+if status_selecionado != "Todos":
     filtrado = filtrado[
-        filtrado["order_status"].isin(status_selecionados)
+        filtrado["order_status"] == status_selecionado
     ]
-else:
-    filtrado = filtrado.iloc[0:0]
 
-if estados_selecionados:
+if estado_selecionado != "Todos":
     filtrado = filtrado[
-        filtrado["customer_state"].isin(estados_selecionados)
+        filtrado["customer_state"] == estado_selecionado
     ]
-else:
-    filtrado = filtrado.iloc[0:0]
 
-# A categoria selecionada também restringe os pedidos considerados nos KPIs.
-if categorias_selecionadas:
+# A categoria escolhida restringe os pedidos; "Todas" mantém a base completa.
+if categoria_selecionada != "Todas":
     ids_por_categoria = itens_analise.loc[
-        itens_analise["categoria_exibicao"].isin(categorias_selecionadas),
+        itens_analise["categoria_exibicao"] == categoria_selecionada,
         "order_id"
     ].unique()
     filtrado = filtrado[filtrado["order_id"].isin(ids_por_categoria)]
-else:
-    filtrado = filtrado.iloc[0:0]
 
 ids_pedidos_filtrados = filtrado["order_id"]
 itens_filtrados = itens_analise[
