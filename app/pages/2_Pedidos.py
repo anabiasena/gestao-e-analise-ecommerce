@@ -295,6 +295,43 @@ with f5:
         key="pedidos_limite",
     )
 
+# Busca de ID com sugestões limitadas para evitar carregar dezenas de milhares
+# de opções no menu suspenso.
+f6, f7 = st.columns([2, 1])
+with f6:
+    termo_id_pedido = st.text_input(
+        "Localizar pedido pelo ID",
+        placeholder="Digite ao menos 3 caracteres do ID...",
+        key="termo_id_pedido",
+    )
+
+pedido_selecionado_filtro = "Todos"
+with f7:
+    if len(termo_id_pedido.strip()) >= 3:
+        ids_encontrados = pedidos["order_id"].dropna().astype(str)
+        opcoes_pedido = (
+            ids_encontrados[
+                ids_encontrados.str.contains(
+                    termo_id_pedido.strip(),
+                    case=False,
+                    regex=False,
+                )
+            ]
+            .drop_duplicates()
+            .head(50)
+            .tolist()
+        )
+        if opcoes_pedido:
+            pedido_selecionado_filtro = st.selectbox(
+                "Selecione o pedido",
+                options=["Todos"] + opcoes_pedido,
+                key="selecao_pedido_filtro",
+            )
+        else:
+            st.caption("Nenhum pedido encontrado.")
+    elif termo_id_pedido.strip():
+        st.caption("Digite pelo menos 3 caracteres.")
+
 pedidos_filtrados = pedidos.copy()
 
 if len(periodo) == 2:
@@ -307,6 +344,11 @@ if len(periodo) == 2:
 if status_selecionado != "Todos":
     pedidos_filtrados = pedidos_filtrados[
         pedidos_filtrados["status_pt"] == status_selecionado
+    ]
+
+if pedido_selecionado_filtro != "Todos":
+    pedidos_filtrados = pedidos_filtrados[
+        pedidos_filtrados["order_id"].astype(str) == pedido_selecionado_filtro
     ]
 
 if estado_selecionado != "Todos":
