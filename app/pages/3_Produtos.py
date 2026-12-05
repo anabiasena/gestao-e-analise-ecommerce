@@ -443,21 +443,47 @@ st.subheader("Catálogo de produtos")
 f1, f2, f3 = st.columns([2, 1.5, 1])
 
 with f1:
-    ids_produtos = sorted(
-    produtos["product_id"]
-    .dropna()
-    .astype(str)
-    .unique()
-    .tolist()
-)
+    st.markdown("**Buscar produto pelo ID**")
+    with st.form("form_busca_id_produto"):
+        termo_id_produto = st.text_input(
+            "ID do produto",
+            placeholder="Digite ao menos 3 caracteres...",
+            key="termo_id_produto",
+            label_visibility="collapsed",
+        )
+        buscar_produto = st.form_submit_button("Buscar ID")
 
-produto_selecionado_filtro = st.selectbox(
-    "ID do produto",
-    options=["Todos"] + ids_produtos,
-    index=0,
-    placeholder="Digite para pesquisar um produto...",
-    key="filtro_id_produto"
-)
+    if buscar_produto:
+        st.session_state["termo_id_produto_aplicado"] = termo_id_produto.strip()
+
+    termo_aplicado_produto = st.session_state.get("termo_id_produto_aplicado", "")
+    produto_selecionado_filtro = "Todos"
+
+    if len(termo_aplicado_produto) >= 3:
+        ids_encontrados = produtos["product_id"].dropna().astype(str)
+        opcoes_produto = (
+            ids_encontrados[
+                ids_encontrados.str.contains(
+                    termo_aplicado_produto,
+                    case=False,
+                    regex=False,
+                )
+            ]
+            .drop_duplicates()
+            .head(50)
+            .tolist()
+        )
+
+        if opcoes_produto:
+            produto_selecionado_filtro = st.selectbox(
+                "Selecione o produto encontrado",
+                options=["Todos"] + opcoes_produto,
+                key="selecao_produto_filtro",
+            )
+        else:
+            st.caption("Nenhum produto encontrado com esse trecho do ID.")
+    elif termo_aplicado_produto:
+        st.caption("Digite pelo menos 3 caracteres para pesquisar.")
 
 with f2:
     categorias = sorted(
@@ -670,7 +696,7 @@ if total_filtrado > 0:
 st.divider()
 st.subheader("Detalhes e gerenciamento")
 
-ids_produtos = produtos_filtrados["product_id"].astype(str).tolist()
+ids_produtos = produtos_pagina["product_id"].astype(str).tolist()
 
 if not ids_produtos:
 
