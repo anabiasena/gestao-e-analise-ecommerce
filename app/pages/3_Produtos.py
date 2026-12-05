@@ -167,21 +167,7 @@ section[data-testid="stSidebar"] hr {
 # =========================================================
 
 with st.sidebar:
-    st.markdown("")
-
-    if LOGO_PATH.exists():
-        st.image(str(LOGO_PATH), width=112)
-    else:
-        st.markdown(
-            "<h2 style='color:white;'>olist</h2>",
-            unsafe_allow_html=True
-        )
-
-    st.caption("SISTEMA DE GESTÃO")
-    st.divider()
     st.caption("Projeto acadêmico | UFPB")
-
-
 st.markdown(
     '<div class="topbar">ADMIN PANEL | GESTÃO E ANÁLISE</div>',
     unsafe_allow_html=True
