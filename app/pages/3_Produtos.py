@@ -194,6 +194,11 @@ mensagem_cadastro = st.session_state.pop("mensagem_cadastro_produto", None)
 if mensagem_cadastro:
     st.success(mensagem_cadastro)
 
+erro_cadastro = st.session_state.pop("erro_cadastro_produto", None)
+if erro_cadastro:
+    st.error("Não foi possível cadastrar o produto no PostgreSQL.")
+    st.code(erro_cadastro)
+
 st.markdown(
     '<p class="muted-text">'
     'Consulte, cadastre e gerencie os produtos do e-commerce Olist.'
@@ -451,7 +456,10 @@ with st.expander("＋ Cadastrar novo produto"):
     # exibido corretamente após o envio.
     if cadastrar:
         if categoria_nova is None:
-            st.error("Selecione uma categoria.")
+            st.session_state["erro_cadastro_produto"] = (
+                "Selecione uma categoria antes de cadastrar."
+            )
+            st.rerun()
         else:
             novo_id = uuid.uuid4().hex
             try:
@@ -488,8 +496,10 @@ with st.expander("＋ Cadastrar novo produto"):
                 )
                 st.rerun()
             except Exception as erro:
-                st.error("Não foi possível cadastrar o produto no PostgreSQL.")
-                st.exception(erro)
+                st.session_state["erro_cadastro_produto"] = (
+                    f"{type(erro).__name__}: {erro}"
+                )
+                st.rerun()
 
 
 # =========================================================
