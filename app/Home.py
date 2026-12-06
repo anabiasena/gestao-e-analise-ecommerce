@@ -258,8 +258,20 @@ def dialog_excluir(pid):
     confirmar = st.checkbox("Confirmo que desejo excluir este produto.", key=f"home_confirmar_{pid}")
     if st.button("Confirmar exclusão", type="primary", disabled=not confirmar, use_container_width=True):
         try:
-            executar("DELETE FROM olist.produtos WHERE product_id=%s", (pid,))
-            st.success("Produto excluído do PostgreSQL.")
+            vinculos = consultar_df(
+                "SELECT EXISTS (SELECT 1 FROM olist.itens WHERE product_id = %s) AS possui_pedidos",
+                (pid,)
+            )
+            if bool(vinculos.iloc[0]["possui_pedidos"]):
+                executar(
+                    "UPDATE olist.produtos SET product_ativo = FALSE WHERE product_id = %s",
+                    (pid,)
+                )
+                st.success("Produto inativado. O histórico dos pedidos foi preservado.")
+            else:
+                executar("DELETE FROM olist.produtos WHERE product_id=%s", (pid,))
+                st.success("Produto excluído definitivamente.")
+            st.cache_data.clear()
             st.rerun()
         except Exception as erro:
             st.error("Não foi possível excluir o produto. Verifique se existem itens de pedidos vinculados.")
