@@ -14,7 +14,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from data_loader import carregar_dados
-from database import testar_conexao, executar
+from database import testar_conexao, executar, consultar_df, garantir_coluna_status_produto
 
 LOGO_PATH = BASE_DIR / "assets" / "olist_logo_branco_2024 1.png"
 if LOGO_PATH.exists():
@@ -47,6 +47,7 @@ def formatar_moeda(valor):
     return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 def carregar_tela():
+    garantir_coluna_status_produto()
     info_local = testar_conexao()
     dados_local = carregar_dados()
     return info_local, dados_local
@@ -124,7 +125,7 @@ with categoria_col:
 with limite_col:
     por_pagina = st.selectbox("Por página", [10, 20, 30, 50], index=1, key="home_limite")
 
-lista = produtos.copy()
+lista = produtos[produtos["product_ativo"] == True].copy()
 if termo.strip():
     lista = lista[lista["product_id"].astype(str).str.contains(termo.strip(), case=False, regex=False)]
 if categoria_escolhida != "Todas":
@@ -252,8 +253,8 @@ def dialog_editar(pid):
 
 @st.dialog("Confirmar exclusão")
 def dialog_excluir(pid):
-    st.warning(f"Você está prestes a excluir permanentemente o produto {pid}.")
-    st.caption("A exclusão poderá ser bloqueada se houver itens de pedidos vinculados ao produto.")
+    st.warning(f"Você está prestes a remover o produto {pid} do catálogo ativo.")
+    st.caption("Se houver itens de pedidos vinculados, o produto será inativado para preservar o histórico. Caso contrário, será excluído definitivamente.")
     confirmar = st.checkbox("Confirmo que desejo excluir este produto.", key=f"home_confirmar_{pid}")
     if st.button("Confirmar exclusão", type="primary", disabled=not confirmar, use_container_width=True):
         try:
