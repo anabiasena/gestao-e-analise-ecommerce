@@ -81,7 +81,8 @@ def carregar_dados():
                 product_weight_g,
                 product_length_cm,
                 product_height_cm,
-                product_width_cm
+                product_width_cm,
+                product_ativo
             FROM olist.produtos
         """,
         "vendedores": """
