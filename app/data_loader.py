@@ -9,13 +9,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def carregar_dados():
-    garantir_coluna_status_produto()
     """
     Carrega os dados diretamente do PostgreSQL (schema olist).
 
     Mantém os mesmos nomes de DataFrames utilizados pelas páginas do sistema,
     para preservar os filtros, indicadores e gráficos já implementados.
     """
+    garantir_coluna_status_produto()
 
     consultas = {
         "clientes": """
