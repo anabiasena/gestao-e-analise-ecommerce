@@ -23,7 +23,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from data_loader import carregar_dados
-from database import executar
+from database import executar, garantir_coluna_status_produto
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 LOGO_PATH = BASE_DIR.parent / "assets" / "olist_logo_branco_2024 1.png"
@@ -184,7 +184,7 @@ st.markdown(
 # =========================================================
 
 @st.cache_data(show_spinner="Carregando produtos...")
-def obter_dados():
+def obter_dados(versao_cache="status_produto_v2"):
     return carregar_dados()
 
 
@@ -207,8 +207,10 @@ st.markdown(
 )
 
 try:
+    garantir_coluna_status_produto()
     dados = obter_dados()
     produtos_originais = dados["produtos"].copy()
+    produtos_originais = produtos_originais[produtos_originais["product_ativo"] == True].copy()
     traducao = dados["traducao_categorias"].copy()
 
 except FileNotFoundError as erro:
@@ -965,9 +967,11 @@ else:
         if st.session_state.get("produto_para_excluir") == produto_id:
 
             st.warning(
-                "Atenção: você está prestes a excluir este produto "
-                "permanentemente do PostgreSQL. A exclusão pode ser impedida "
-                "se houver itens de pedidos vinculados."
+                "Atenção: você está prestes a remover este produto do catálogo ativo."
+            )
+            st.caption(
+                "Se houver itens de pedidos vinculados, o produto será inativado "
+                "para preservar o histórico. Caso contrário, será excluído definitivamente."
             )
 
             confirmar = st.checkbox(
@@ -994,15 +998,28 @@ else:
                 ):
 
                     try:
-                        executar(
-                            "DELETE FROM olist.produtos WHERE product_id = %s",
-                            (produto_id,),
+                        from database import consultar_df
+                        vinculos = consultar_df(
+                            "SELECT EXISTS (SELECT 1 FROM olist.itens WHERE product_id = %s) AS possui_pedidos",
+                            (produto_id,)
                         )
+                        if bool(vinculos.iloc[0]["possui_pedidos"]):
+                            executar(
+                                "UPDATE olist.produtos SET product_ativo = FALSE WHERE product_id = %s",
+                                (produto_id,),
+                            )
+                            mensagem = "Produto inativado. O histórico dos pedidos foi preservado."
+                        else:
+                            executar(
+                                "DELETE FROM olist.produtos WHERE product_id = %s",
+                                (produto_id,),
+                            )
+                            mensagem = "Produto excluído definitivamente."
                         st.cache_data.clear()
                         st.session_state.pop("produtos_cadastrados", None)
                         st.session_state.produto_para_excluir = None
                         st.session_state.produto_edicao = None
-                        st.session_state["mensagem_cadastro_produto"] = "Produto excluído do PostgreSQL com sucesso!"
+                        st.session_state["mensagem_cadastro_produto"] = mensagem
                         st.rerun()
                     except Exception as erro:
                         st.session_state["erro_cadastro_produto"] = f"{type(erro).__name__}: {erro}"
