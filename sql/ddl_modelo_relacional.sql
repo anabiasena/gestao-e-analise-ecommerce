@@ -99,7 +99,8 @@ CREATE TABLE produtos (
     product_weight_g           INTEGER,
     product_length_cm          INTEGER,
     product_height_cm          INTEGER,
-    product_width_cm           INTEGER
+    product_width_cm           INTEGER,
+    product_ativo               BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 -- ---------------------------------------------------------------------
