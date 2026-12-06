@@ -1,7 +1,7 @@
 from pathlib import Path
 import pandas as pd
 
-from database import consultar_df
+from database import consultar_df, garantir_coluna_status_produto
 
 
 # Caminho da pasta principal do projeto
@@ -9,6 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def carregar_dados():
+    garantir_coluna_status_produto()
     """
     Carrega os dados diretamente do PostgreSQL (schema olist).
 
