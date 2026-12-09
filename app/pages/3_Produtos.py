@@ -23,7 +23,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from data_loader import carregar_dados
-from database import executar, garantir_coluna_status_produto
+from database import executar
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 LOGO_PATH = BASE_DIR.parent / "assets" / "olist_logo_branco_2024 1.png"
@@ -207,7 +207,6 @@ st.markdown(
 )
 
 try:
-    garantir_coluna_status_produto()
     dados = obter_dados()
     produtos_originais = dados["produtos"].copy()
     produtos_originais = produtos_originais[produtos_originais["product_ativo"] == True].copy()
