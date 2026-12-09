@@ -226,7 +226,7 @@ st.markdown(
 # CARREGAMENTO DOS DADOS
 # =========================================================
 
-@st.cache_data(show_spinner="Carregando os dados do e-commerce...")
+@st.cache_data(ttl=300, show_spinner="Carregando os dados do e-commerce...")
 def obter_dados():
     return carregar_dados()
 
@@ -405,18 +405,36 @@ if estado_selecionado != "Todos":
         filtrado["customer_state"] == estado_selecionado
     ]
 
-# A categoria escolhida restringe os pedidos; "Todas" mantém a base completa.
-if categoria_selecionada != "Todas":
-    ids_por_categoria = itens_analise.loc[
-        itens_analise["categoria_exibicao"] == categoria_selecionada,
-        "order_id"
-    ].unique()
-    filtrado = filtrado[filtrado["order_id"].isin(ids_por_categoria)]
-
-ids_pedidos_filtrados = filtrado["order_id"]
+# Primeiro, respeitamos os filtros de pedido (período, status e estado).
+# Em seguida, a categoria é aplicada diretamente aos itens, para que as
+# métricas não incluam outras categorias do mesmo pedido.
+ids_pedidos_base = filtrado["order_id"]
 itens_filtrados = itens_analise[
-    itens_analise["order_id"].isin(ids_pedidos_filtrados)
-]
+    itens_analise["order_id"].isin(ids_pedidos_base)
+].copy()
+
+if categoria_selecionada != "Todas":
+    itens_filtrados = itens_filtrados[
+        itens_filtrados["categoria_exibicao"] == categoria_selecionada
+    ].copy()
+    ids_com_categoria = itens_filtrados["order_id"].unique()
+    filtrado = filtrado[filtrado["order_id"].isin(ids_com_categoria)].copy()
+
+# Recalcula valores e quantidades por pedido usando somente os itens filtrados.
+resumo_itens_filtrados = (
+    itens_filtrados.groupby("order_id", as_index=False)
+    .agg(
+        receita=("price", "sum"),
+        frete=("freight_value", "sum"),
+        quantidade_itens=("order_item_id", "count"),
+    )
+)
+filtrado = filtrado.drop(
+    columns=["receita", "frete", "quantidade_itens"], errors="ignore"
+).merge(resumo_itens_filtrados, on="order_id", how="left")
+filtrado[["receita", "frete", "quantidade_itens"]] = (
+    filtrado[["receita", "frete", "quantidade_itens"]].fillna(0)
+)
 
 
 # =========================================================
@@ -424,15 +442,20 @@ itens_filtrados = itens_analise[
 # =========================================================
 
 total_pedidos = filtrado["order_id"].nunique()
-faturamento = filtrado["receita"].sum()
-ticket_medio = faturamento / total_pedidos if total_pedidos else 0
+pedidos_entregues = filtrado[filtrado["order_status"] == "delivered"].copy()
+faturamento = pedidos_entregues["receita"].sum()
+total_pedidos_entregues = pedidos_entregues["order_id"].nunique()
+ticket_medio = (
+    faturamento / total_pedidos_entregues
+    if total_pedidos_entregues else 0
+)
 total_clientes = filtrado["customer_unique_id"].nunique()
 total_itens = int(filtrado["quantidade_itens"].sum())
 
 col1, col2, col3, col4 = st.columns(4)
 
 col1.metric(
-    "Faturamento de produtos",
+    "Faturamento de pedidos entregues",
     f"R$ {faturamento:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 )
 col2.metric(
@@ -457,6 +480,10 @@ col5.metric(
 col6.metric(
     "Vendedores ativos",
     f"{itens_filtrados['seller_id'].nunique():,}".replace(",", ".")
+)
+st.caption(
+    "Faturamento e ticket médio consideram apenas pedidos com status "
+    "'delivered'. Os demais indicadores respeitam todos os status selecionados."
 )
 
 
@@ -515,7 +542,7 @@ st.divider()
 st.subheader("Evolução das vendas")
 
 if not filtrado.empty:
-    evolucao = (
+    evolucao_pedidos = (
         filtrado.dropna(subset=["order_purchase_timestamp"])
         .assign(
             mes=lambda df: (
@@ -525,17 +552,30 @@ if not filtrado.empty:
             )
         )
         .groupby("mes", as_index=False)
-        .agg(
-            faturamento=("receita", "sum"),
-            pedidos=("order_id", "nunique")
+        .agg(pedidos=("order_id", "nunique"))
+    )
+    evolucao_faturamento = (
+        pedidos_entregues.dropna(subset=["order_purchase_timestamp"])
+        .assign(
+            mes=lambda df: (
+                df["order_purchase_timestamp"]
+                .dt.to_period("M")
+                .dt.to_timestamp()
+            )
         )
+        .groupby("mes", as_index=False)
+        .agg(faturamento=("receita", "sum"))
+    )
+    evolucao = (
+        evolucao_pedidos.merge(evolucao_faturamento, on="mes", how="left")
+        .fillna({"faturamento": 0})
         .sort_values("mes")
     )
 
     graf1, graf2 = st.columns(2)
 
     with graf1:
-        st.caption("Faturamento mensal de produtos (sem frete)")
+        st.caption("Faturamento mensal de pedidos entregues (sem frete)")
         fig_receita = px.area(
             evolucao,
             x="mes",
@@ -655,11 +695,11 @@ with esq:
         st.info("Sem dados para exibir.")
 
 with dir:
-    st.subheader("Faturamento por estado")
+    st.subheader("Faturamento de pedidos entregues por estado")
 
-    if not filtrado.empty:
+    if not pedidos_entregues.empty:
         por_estado = (
-            filtrado.groupby("customer_state", as_index=False)["receita"]
+            pedidos_entregues.groupby("customer_state", as_index=False)["receita"]
             .sum()
             .sort_values("receita", ascending=True)
             .tail(10)
@@ -704,11 +744,15 @@ with dir:
 # =========================================================
 
 st.divider()
-st.subheader("Categorias com maior faturamento")
+st.subheader("Categorias com maior faturamento em pedidos entregues")
 
-if not itens_filtrados.empty:
+itens_entregues = itens_filtrados.merge(
+    pedidos_entregues[["order_id"]], on="order_id", how="inner"
+)
+
+if not itens_entregues.empty:
     top_categorias = (
-        itens_filtrados.groupby("categoria_exibicao", as_index=False)
+        itens_entregues.groupby("categoria_exibicao", as_index=False)
         .agg(
             faturamento=("price", "sum"),
             itens=("order_item_id", "count")
