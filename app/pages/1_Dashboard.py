@@ -508,13 +508,7 @@ def estilizar_grafico(fig, altura=360):
             bordercolor="#101B3F",
             font=dict(color="#FFFFFF", family="Inter, sans-serif")
         ),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1
-        ),
+        showlegend=False,
     )
     fig.update_xaxes(
         showgrid=False,
@@ -618,10 +612,14 @@ if not filtrado.empty:
             evolucao,
             x="mes",
             y="pedidos",
+            text="pedidos",
             color_discrete_sequence=["#2F75FF"],
             labels={"mes": "Mês", "pedidos": "Pedidos"}
         )
         fig_pedidos.update_traces(
+            texttemplate="%{y:,}",
+            textposition="outside",
+            cliponaxis=False,
             marker_line_width=0,
             hovertemplate="%{x|%b/%Y}<br>Pedidos: %{y:,}<extra></extra>"
         )
@@ -667,21 +665,13 @@ with esq:
         )
         fig_status.update_traces(
             textposition="inside",
-            textinfo="percent",
+            textinfo="label+percent",
             marker=dict(line=dict(color="#FFFFFF", width=3)),
             hole=0.66,
             hovertemplate="<b>%{label}</b><br>Pedidos: %{value:,}<br>Participação: %{percent}<extra></extra>"
         )
         fig_status.update_layout(
-            showlegend=True,
-            legend=dict(
-                orientation="h",
-                yanchor="bottom",
-                y=-0.12,
-                xanchor="center",
-                x=0.5,
-                font=dict(size=10)
-            ),
+            showlegend=False,
             annotations=[dict(
                 text=f"<b>{int(por_status['order_id'].sum()):,}</b><br><span style='font-size:11px'>pedidos</span>",
                 x=0.5, y=0.5, showarrow=False,
@@ -711,6 +701,7 @@ with dir:
             x="receita",
             y="customer_state",
             orientation="h",
+            text="receita",
             color="receita",
             color_continuous_scale=["#D7E5FF", "#0647E8"],
             labels={"customer_state": "Estado", "receita": "Faturamento (R$)"}
@@ -720,6 +711,9 @@ with dir:
             showlegend=False
         )
         fig_estado.update_traces(
+            texttemplate="R$ %{x:,.0f}",
+            textposition="outside",
+            cliponaxis=False,
             marker=dict(
                 line=dict(color="#FFFFFF", width=1),
                 cornerradius=6
@@ -768,6 +762,7 @@ if not itens_entregues.empty:
         x="faturamento",
         y="categoria_exibicao",
         orientation="h",
+        text="faturamento",
         color="faturamento",
         color_continuous_scale=["#D7E5FF", "#0647E8"],
         labels={
@@ -780,6 +775,9 @@ if not itens_entregues.empty:
         showlegend=False
     )
     fig_categorias.update_traces(
+        texttemplate="R$ %{x:,.0f}",
+        textposition="outside",
+        cliponaxis=False,
         marker=dict(
             line=dict(color="#FFFFFF", width=1),
             cornerradius=6
