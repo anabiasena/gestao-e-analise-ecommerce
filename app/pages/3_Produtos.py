@@ -17,12 +17,15 @@ st.set_page_config(
     layout="wide"
 )
 
+aplicar_estilo_metricas()
+
 APP_DIR = Path(__file__).resolve().parents[1]
 
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from data_loader import carregar_dados
+from visual import aplicar_estilo_metricas
 from database import executar
 
 BASE_DIR = Path(__file__).resolve().parents[1]
