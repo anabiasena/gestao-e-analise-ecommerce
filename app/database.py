@@ -76,11 +76,6 @@ def testar_conexao():
     return {"banco": banco, "usuario": usuario, "schema": "olist"}
 
 
-def garantir_coluna_status_produto():
-    """Cria o indicador de produto ativo sem alterar os registros existentes."""
-    executar("ALTER TABLE olist.produtos ADD COLUMN IF NOT EXISTS product_ativo BOOLEAN NOT NULL DEFAULT TRUE")
-
-
 def consultar_df(comando, parametros=None):
     import pandas as pd
     with obter_conexao() as conexao:
