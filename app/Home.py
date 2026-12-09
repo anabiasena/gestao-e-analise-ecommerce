@@ -14,7 +14,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from data_loader import carregar_dados
-from database import testar_conexao, executar, consultar_df, garantir_coluna_status_produto
+from database import testar_conexao, executar, consultar_df
 
 LOGO_PATH = BASE_DIR / "assets" / "olist_logo_branco_2024 1.png"
 if LOGO_PATH.exists():
@@ -47,7 +47,6 @@ def formatar_moeda(valor):
     return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 def carregar_tela():
-    garantir_coluna_status_produto()
     info_local = testar_conexao()
     dados_local = carregar_dados()
     return info_local, dados_local
@@ -204,6 +203,7 @@ def dialog_novo():
         try:
             executar("""INSERT INTO olist.produtos (product_id, product_category_name, product_name_lenght, product_description_lenght, product_photos_qty, product_weight_g, product_length_cm, product_height_cm, product_width_cm) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                 (novo_id, categoria, None, None, int(fotos), int(peso), int(comprimento), int(altura), int(largura)))
+            st.cache_data.clear()
             st.success(f"Produto cadastrado! ID: {novo_id}")
             st.rerun()
         except Exception as erro:
@@ -245,6 +245,7 @@ def dialog_editar(pid):
         try:
             executar("""UPDATE olist.produtos SET product_category_name=%s, product_weight_g=%s, product_length_cm=%s, product_height_cm=%s, product_width_cm=%s, product_photos_qty=%s WHERE product_id=%s""",
                 (categoria, int(peso), int(comprimento), int(altura), int(largura), int(fotos), pid))
+            st.cache_data.clear()
             st.success("Produto atualizado no PostgreSQL.")
             st.rerun()
         except Exception as erro:
