@@ -1,87 +1,144 @@
 # Olist | Sistema de Gestão e Análise de E-commerce
 
 <p align="center">
-  <img src="assets/olist_logo_branco_2024%201.png" alt="Olist" width="170">
+  <img src="assets/olist_logo_branco_2024%201.png" alt="Olist" width="180">
 </p>
 
 <p align="center">
-  <strong>Projeto acadêmico de banco de dados e análise de e-commerce</strong><br>
-  Universidade Federal da Paraíba · Ciência de Dados para Negócios
+  <strong>Do dado à decisão: modelagem relacional, qualidade de dados e análise de e-commerce.</strong>
+  <br>
+  Projeto acadêmico desenvolvido na Universidade Federal da Paraíba (UFPB)
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit">
   <img src="https://img.shields.io/badge/Pandas-Data%20Analysis-150458?logo=pandas&logoColor=white" alt="Pandas">
   <img src="https://img.shields.io/badge/Plotly-Visualization-3F4F75?logo=plotly&logoColor=white" alt="Plotly">
-  <img src="https://img.shields.io/badge/Status-Implementado-2E8B57" alt="Status">
+  <img src="https://img.shields.io/badge/Status-Implementado-238636" alt="Status do projeto">
+</p>
+
+<p align="center">
+  <a href="#sobre-o-projeto">Sobre</a> ·
+  <a href="#funcionalidades">Funcionalidades</a> ·
+  <a href="#arquitetura-e-tecnologias">Tecnologias</a> ·
+  <a href="#banco-de-dados">Banco de dados</a> ·
+  <a href="#como-executar">Como executar</a>
 </p>
 
 ---
 
 ## Sobre o projeto
 
-O **Olist | Sistema de Gestão e Análise de E-commerce** é uma solução acadêmica desenvolvida para transformar os dados públicos do comércio eletrônico brasileiro em uma estrutura relacional organizada e em uma aplicação interativa de consulta e gerenciamento.
+O **Olist | Sistema de Gestão e Análise de E-commerce** é uma aplicação acadêmica desenvolvida para organizar, consultar e analisar dados de uma operação de comércio eletrônico.
 
-O projeto utiliza o *Brazilian E-Commerce Public Dataset by Olist*. A partir dos arquivos disponibilizados, foram realizadas atividades de exploração e preparação dos dados, modelagem entidade-relacionamento, normalização, implementação do banco no PostgreSQL, validação de integridade e qualidade e desenvolvimento de uma aplicação web com Streamlit.
+A solução utiliza o *Brazilian E-Commerce Public Dataset by Olist* como fonte de dados. O trabalho percorreu as etapas de exploração e preparação dos arquivos, modelagem entidade-relacionamento, normalização, implementação do banco relacional no PostgreSQL, validação de integridade e qualidade e desenvolvimento de uma aplicação web interativa com Streamlit.
 
-A aplicação consulta o PostgreSQL e reúne indicadores e módulos para explorar pedidos, produtos, clientes, vendedores e categorias. Também oferece operações de gerenciamento de produtos.
+A aplicação utiliza o PostgreSQL como fonte central de dados e reúne indicadores, consultas por módulo e recursos de gerenciamento do catálogo de produtos.
 
-## Objetivos
+### Objetivos
 
-- Explorar a estrutura e a qualidade dos dados do dataset Olist.
+- Explorar a estrutura e a qualidade dos dados de e-commerce.
 - Identificar entidades, atributos, chaves e relacionamentos.
-- Construir e normalizar o modelo relacional.
-- Implementar o banco de dados no PostgreSQL com restrições de integridade.
-- Preparar e carregar os dados nas tabelas relacionais.
-- Desenvolver consultas e indicadores para análise do e-commerce.
-- Disponibilizar uma interface interativa para consulta e gerenciamento de informações.
+- Construir e normalizar um modelo relacional.
+- Implementar o banco de dados com restrições de integridade.
+- Preparar e carregar os dados nas tabelas do PostgreSQL.
+- Criar consultas, indicadores e visualizações para análise da operação.
+- Desenvolver uma interface para consulta e gerenciamento de informações.
+
+## Visão geral da aplicação
+
+O painel inicial reúne indicadores para acompanhamento da operação e oferece acesso rápido aos módulos do sistema.
+
+**Indicadores apresentados:**
+- Total de pedidos.
+- Faturamento de produtos.
+- Quantidade de clientes.
+- Quantidade de produtos.
+- Quantidade de vendedores.
+- Itens vendidos.
+- Ticket médio.
+- Evolução mensal da quantidade de pedidos.
 
 ## Funcionalidades
 
-### Painel e indicadores
+### Painel e análise
 
-- Visão geral da operação de e-commerce.
-- Indicadores de pedidos, faturamento de produtos, clientes, produtos, vendedores, itens vendidos e ticket médio.
-- Gráfico de evolução mensal da quantidade de pedidos.
+- Visão geral dos principais indicadores do e-commerce.
+- Gráfico de evolução mensal dos pedidos.
+- Indicadores calculados a partir dos dados consultados no PostgreSQL.
 
-### Módulos de consulta
+### Módulos do sistema
 
-| Módulo | O que permite acompanhar |
+| Módulo | Funcionalidade |
 |---|---|
-| **Dashboard** | Indicadores e visão analítica do e-commerce. |
-| **Pedidos** | Consulta de pedidos, status e informações associadas às compras. |
-| **Produtos** | Consulta do catálogo, categorias e atributos dos produtos. |
-| **Clientes** | Consulta de cadastros, localização e histórico de compras. |
-| **Vendedores** | Consulta de vendedores, localização e resultados associados aos pedidos. |
-| **Categorias** | Exploração das categorias e sua participação nas vendas. |
+| **Dashboard** | Visão analítica e acompanhamento dos indicadores. |
+| **Pedidos** | Consulta de pedidos, status, pagamentos e informações de entrega. |
+| **Produtos** | Consulta e gerenciamento do catálogo de produtos. |
+| **Clientes** | Consulta de cadastros e informações de localização dos clientes. |
+| **Vendedores** | Consulta de vendedores e informações associadas. |
+| **Categorias** | Exploração das categorias de produtos. |
 
-### Gerenciamento de produtos
+### Gerenciamento de produtos — CRUD
 
-A aplicação disponibiliza operações de CRUD (*Create, Read, Update e Delete*) para o catálogo:
+A aplicação oferece operações de criação, leitura, atualização e exclusão/inativação de produtos.
 
-- **Create:** cadastro de novos produtos.
-- **Read:** consulta e visualização dos registros.
-- **Update:** edição dos atributos dos produtos.
-- **Delete:** remoção ou inativação conforme os vínculos existentes.
-
-**Importante sobre a exclusão:** quando um produto possui itens de pedidos vinculados, a aplicação realiza a **inativação lógica** do produto, em vez de apagar fisicamente o registro do PostgreSQL. Assim, ele deixa de aparecer na listagem ativa, mas permanece no banco para preservar a integridade referencial e o histórico das transações.
-
-## Tecnologias utilizadas
-
-| Tecnologia | Aplicação no projeto |
+| Operação | Comportamento |
 |---|---|
-| **Python** | Linguagem principal para preparação, integração e aplicação. |
+| **Create** | Cadastra um novo produto no PostgreSQL. |
+| **Read** | Consulta e apresenta os dados dos produtos. |
+| **Update** | Atualiza os atributos de um produto existente. |
+| **Delete** | Remove o produto do catálogo ativo; a ação respeita os vínculos com pedidos. |
+
+**Como funciona a exclusão:** quando o produto possui itens de pedidos vinculados, ele é marcado como inativo por meio do campo `product_ativo`. O registro permanece no PostgreSQL, mas deixa de aparecer na listagem ativa da aplicação, preservando o histórico das transações e a integridade referencial. Quando não há itens vinculados, a aplicação permite a exclusão física do registro.
+
+## Arquitetura e tecnologias
+
+O projeto utiliza uma organização em camadas para separar a interface, as consultas, o acesso aos dados e as regras da aplicação.
+
+| Tecnologia | Utilização |
+|---|---|
+| **Python** | Linguagem principal do projeto. |
 | **Pandas** | Leitura, preparação e manipulação dos dados. |
-| **PostgreSQL** | Sistema gerenciador do banco de dados relacional. |
+| **PostgreSQL** | Armazenamento relacional e integridade dos dados. |
 | **SQL** | Criação de tabelas, relacionamentos, restrições, views e consultas. |
-| **Streamlit** | Construção da interface web interativa. |
-| **Plotly** | Construção de gráficos e visualizações. |
-| **Psycopg2** | Conexão entre Python e PostgreSQL. |
+| **Streamlit** | Construção da aplicação web interativa. |
+| **Plotly** | Gráficos e visualizações. |
+| **Psycopg2** | Comunicação entre Python e PostgreSQL. |
 | **Jupyter Notebook** | Exploração e preparação dos dados. |
-| **DBeaver** | Administração, execução de scripts e validação do banco. |
-| **Git e GitHub** | Versionamento e colaboração da equipe. |
+| **DBeaver** | Administração e validação do banco. |
+| **Git e GitHub** | Versionamento e colaboração. |
+
+### Fluxo da solução
+
+```text
+Dataset Olist (CSV)
+       │
+       ▼
+Exploração e preparação
+(Pandas / Jupyter Notebook)
+       │
+       ▼
+Arquivos processados
+       │
+       ▼
+Carga e validação
+(Python / SQL)
+       │
+       ▼
+PostgreSQL
+Banco: gestao_ecommerce
+Schema: olist
+       │
+       ▼
+Camada de acesso aos dados
+(app/database.py / app/data_loader.py)
+       │
+       ▼
+Aplicação Streamlit
+Painel · Pedidos · Produtos · Clientes · Vendedores · Categorias
+```
 
 ## Base de dados
 
@@ -93,7 +150,7 @@ O conjunto original contém nove arquivos CSV:
 |---|---|
 | `olist_customers_dataset.csv` | Cadastros e localização dos clientes. |
 | `olist_orders_dataset.csv` | Pedidos, status e datas do processo de compra. |
-| `olist_order_items_dataset.csv` | Produtos e vendedores associados aos pedidos. |
+| `olist_order_items_dataset.csv` | Itens, produtos e vendedores associados aos pedidos. |
 | `olist_products_dataset.csv` | Produtos e seus atributos. |
 | `olist_sellers_dataset.csv` | Cadastros e localização dos vendedores. |
 | `olist_order_payments_dataset.csv` | Formas, parcelas e valores dos pagamentos. |
@@ -101,31 +158,30 @@ O conjunto original contém nove arquivos CSV:
 | `olist_geolocation_dataset.csv` | Coordenadas geográficas associadas aos prefixos de CEP. |
 | `product_category_name_translation.csv` | Tradução dos nomes das categorias. |
 
-Os arquivos CSV originais e os dados processados não são versionados no GitHub. Cada pessoa que clonar o projeto deverá baixar a base no Kaggle e preparar os arquivos localmente.
+Os CSVs originais e os arquivos processados não são versionados no GitHub. Cada pessoa que clonar o repositório deverá baixar a base no Kaggle e preparar os arquivos localmente.
 
-### Organização local dos dados
+### Organização dos dados no computador
 
-Após baixar e extrair os arquivos do Kaggle, organize os dados brutos em:
+Depois de baixar e extrair os arquivos, organize-os da seguinte forma:
 
 ```text
 data/
-├── raw/          # Nove CSVs originais do Kaggle
-└── processed/    # CSVs preparados para a carga no PostgreSQL
+├── raw/          # Nove CSVs originais baixados do Kaggle
+└── processed/    # Arquivos preparados para a carga no PostgreSQL
 ```
 
-O notebook `notebooks/02_preparacao_dados.ipynb` contém a etapa de preparação dos dados. A carga no banco utiliza os arquivos processados esperados pelo script `src/carregar_postgresql.py`.
+O notebook `notebooks/02_preparacao_dados.ipynb` contém a etapa de preparação. Consulte também o [guia da pasta de dados](data/README.md).
 
-Consulte também [data/README.md](data/README.md) para as orientações de download e organização dos arquivos.
+## Banco de dados
 
-## Modelagem e estrutura do banco
+A implementação utiliza:
 
-O banco utilizado pela aplicação é:
-
-- **Banco:** `gestao_ecommerce`
-- **Schema:** `olist`
-- **SGBD:** PostgreSQL
-
-A implementação contempla **12 tabelas relacionais**, **12 chaves estrangeiras** e **6 views** — duas analíticas e quatro destinadas à verificação da qualidade dos dados.
+- **SGBD:** PostgreSQL.
+- **Banco:** `gestao_ecommerce`.
+- **Schema:** `olist`.
+- **Tabelas relacionais:** 12.
+- **Chaves estrangeiras:** 12.
+- **Views:** 6 — duas analíticas e quatro de qualidade de dados.
 
 ### Tabelas do schema `olist`
 
@@ -134,7 +190,7 @@ A implementação contempla **12 tabelas relacionais**, **12 chaves estrangeiras
 | `pessoas` | Identificação única das pessoas consumidoras. |
 | `clientes` | Cadastro dos clientes e informações de localização. |
 | `vendedores` | Cadastro e localização dos vendedores. |
-| `pedidos` | Informações e status dos pedidos. |
+| `pedidos` | Informações, datas e status dos pedidos. |
 | `itens` | Itens que compõem cada pedido. |
 | `produtos` | Catálogo e atributos dos produtos. |
 | `pagamentos` | Informações de pagamento dos pedidos. |
@@ -144,38 +200,44 @@ A implementação contempla **12 tabelas relacionais**, **12 chaves estrangeiras
 | `prefixos_cep` | Cadastro dos prefixos de CEP. |
 | `pontos_geograficos` | Pontos geográficos associados aos prefixos de CEP. |
 
-As decisões de modelagem incluem a separação entre pessoas e clientes, a decomposição de avaliações e associações com pedidos e a separação entre prefixos de CEP e pontos geográficos. As justificativas estão detalhadas em [docs/modelo_er_relacional_normalizacao.md](docs/modelo_er_relacional_normalizacao.md).
+### Decisões de modelagem
 
-### Scripts SQL
+Entre as principais decisões documentadas estão:
 
-| Arquivo | Finalidade |
-|---|---|
-| `sql/ddl_modelo_relacional.sql` | Criação do schema, tabelas, chaves, restrições, índices e views. |
-| `sql/verificacao_estrutura.sql` | Verificação da estrutura implementada. |
-| `sql/validacao_integridade.sql` | Consultas de validação de integridade e qualidade dos dados. |
-| `sql/reset_schema.sql` | Reinicialização do schema durante o desenvolvimento. |
+- Separação entre **Pessoas** e **Clientes**, distinguindo a pessoa consumidora dos cadastros associados aos pedidos.
+- Separação entre **Prefixos de CEP** e **Pontos Geográficos**, evitando multiplicação de registros em junções com clientes e vendedores.
+- Decomposição das avaliações em `avaliacoes` e `avaliacao_pedido`.
+- Preservação de campos anuláveis quando a própria base apresenta ausência de informação.
+- Monitoramento de regras de negócio por views de qualidade, sem impor regras que poderiam bloquear a carga ou apagar particularidades da base.
 
-## Validação da implementação
+As justificativas completas estão em [Modelo ER, Modelo Relacional e Normalização](docs/modelo_er_relacional_normalizacao.md).
 
-A validação registrada para a Etapa 3 foi realizada no PostgreSQL e está documentada em [docs/validacao_banco_etapa3.md](docs/validacao_banco_etapa3.md).
+## Validação e qualidade dos dados
 
-| Verificação | Resultado registrado |
+A validação da Etapa 3 foi documentada em [docs/validacao_banco_etapa3.md](docs/validacao_banco_etapa3.md) e executada no PostgreSQL.
+
+### Resultado estrutural
+
+| Verificação | Resultado |
 |---|---:|
 | Verificações estruturais | **15 de 15 aprovadas** |
 | Tabelas conferidas | **12 de 12** |
+| Contagens de registros compatíveis com a carga | **12 de 12** |
 | Chaves estrangeiras validadas | **12 de 12** |
 | Views de qualidade executadas | **4** |
 
-As views de qualidade identificaram ocorrências na base de origem:
+### Ocorrências identificadas
 
-| Ocorrência | Quantidade |
+As views de qualidade apontaram as seguintes ocorrências na carga validada:
+
+| View / ocorrência | Quantidade |
 |---|---:|
 | Inconsistências entre status e datas dos pedidos | 14 |
 | Pedidos sem itens em situações consideradas inesperadas | 8 |
 | Pedidos entregues sem pagamento registrado | 1 |
 | Avaliações sem associação a pedido | 0 |
 
-Esses resultados são registros da validação realizada pela equipe, não regras de correção automática. As ocorrências foram documentadas para análise, preservando os dados de origem.
+As ocorrências foram documentadas para análise. Elas não foram corrigidas ou removidas automaticamente, preservando a rastreabilidade dos dados de origem. As quatro verificações somam 23 ocorrências retornadas pelas views; esse total não representa necessariamente 23 pedidos distintos, pois pode haver sobreposição entre as regras.
 
 ## Estrutura do repositório
 
@@ -190,34 +252,36 @@ gestao-e-analise-ecommerce/
 │   │   ├── 4_Clientes.py
 │   │   ├── 5_Vendedores.py
 │   │   └── 6_Categorias.py
-│   ├── queries/              # Consultas SQL utilizadas pela aplicação
-│   ├── repositories/         # Camada de acesso aos dados
-│   ├── services/             # Regras e serviços da aplicação
-│   ├── utils/                # Funções auxiliares
-│   ├── Home.py               # Página inicial e painel principal
-│   ├── database.py           # Conexão e operações com PostgreSQL
-│   └── data_loader.py        # Carregamento dos dados para o Streamlit
-├── assets/                   # Identidade visual e logotipos
+│   ├── queries/             # Consultas utilizadas pela aplicação
+│   ├── repositories/        # Acesso aos dados
+│   ├── services/            # Serviços e regras da aplicação
+│   ├── utils/               # Funções auxiliares
+│   ├── Home.py              # Página inicial e painel principal
+│   ├── database.py          # Conexão com PostgreSQL
+│   └── data_loader.py       # Leitura das tabelas para o Streamlit
+├── assets/                  # Logotipos e identidade visual
 ├── data/
-│   ├── raw/                  # CSVs originais (não versionados)
-│   ├── processed/            # Dados preparados (não versionados)
+│   ├── raw/                 # CSVs originais (não versionados)
+│   ├── processed/           # Dados preparados (não versionados)
 │   └── README.md
-├── docs/                     # Documentação, modelagem e validações
-├── notebooks/                # Exploração e preparação dos dados
-├── sql/                      # DDL, validações e scripts SQL
-├── src/                      # Scripts de análise e carga
-├── .env.example              # Exemplo de variáveis de ambiente
-├── requirements.txt          # Dependências Python
+├── docs/                    # Modelagem, documentação e validações
+├── notebooks/               # Exploração e preparação dos dados
+├── sql/                     # DDL, verificações e validações SQL
+├── src/                     # Scripts de preparação e carga
+├── .env.example             # Exemplo de variáveis de ambiente
+├── requirements.txt         # Dependências Python
 └── README.md
 ```
 
-## Como executar o projeto
+## Como executar
+
+Siga as etapas abaixo para configurar o ambiente local.
 
 ### 1. Pré-requisitos
 
-- Python 3 instalado.
+- Python 3.
 - PostgreSQL instalado e em execução.
-- Git instalado.
+- Git.
 - DBeaver (recomendado para executar e conferir os scripts SQL).
 - Os nove arquivos CSV do dataset Olist.
 
@@ -228,7 +292,7 @@ git clone https://github.com/anabiasena/gestao-e-analise-ecommerce.git
 cd gestao-e-analise-ecommerce
 ```
 
-### 3. Criar e ativar o ambiente virtual
+### 3. Criar e ativar um ambiente virtual
 
 **macOS / Linux**
 
@@ -237,7 +301,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-**Windows (PowerShell)**
+**Windows — PowerShell**
 
 ```powershell
 python -m venv .venv
@@ -253,26 +317,26 @@ pip install -r requirements.txt
 ### 5. Baixar e preparar os dados
 
 1. Baixe o [dataset Olist no Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
-2. Extraia os nove CSVs originais para `data/raw/`.
-3. Abra e execute o notebook `notebooks/02_preparacao_dados.ipynb` para preparar os arquivos.
-4. Confira se os CSVs processados foram gerados em `data/processed/`.
+2. Extraia os nove arquivos CSV originais para `data/raw/`.
+3. Abra e execute o notebook `notebooks/02_preparacao_dados.ipynb`.
+4. Confira a geração dos arquivos processados em `data/processed/`.
 
-> Os arquivos processados precisam corresponder aos nomes e cabeçalhos esperados pelo script de carga. Não coloque os CSVs originais ou processados no GitHub.
+> **Importante:** os nomes e cabeçalhos dos CSVs processados devem corresponder aos esperados pelo script de carga. Os arquivos de dados não devem ser enviados ao GitHub.
 
-### 6. Criar o banco e implementar a estrutura
+### 6. Criar o banco e a estrutura relacional
 
-Crie o banco `gestao_ecommerce` no PostgreSQL. Em seguida, conecte-se a ele pelo DBeaver e execute, nesta ordem:
+Crie o banco `gestao_ecommerce` no PostgreSQL. Depois, conecte-se pelo DBeaver e execute os scripts nesta ordem:
 
-1. `sql/ddl_modelo_relacional.sql` — cria o schema `olist`, as tabelas, as restrições e as views.
-2. `sql/verificacao_estrutura.sql` — verifica a estrutura criada.
+1. `sql/ddl_modelo_relacional.sql` — cria o schema `olist`, as tabelas, as restrições, os índices e as views.
+2. `sql/verificacao_estrutura.sql` — verifica os objetos implementados.
 
-O roteiro detalhado está em [docs/passo_a_passo_banco_postgresql_dbeaver.md](docs/passo_a_passo_banco_postgresql_dbeaver.md).
+O passo a passo detalhado está em [docs/passo_a_passo_banco_postgresql_dbeaver.md](docs/passo_a_passo_banco_postgresql_dbeaver.md).
 
 ### 7. Configurar a conexão com o PostgreSQL
 
-A aplicação lê as configurações por variáveis de ambiente ou por `.streamlit/secrets.toml`.
+A aplicação aceita configurações por secrets do Streamlit ou por variáveis de ambiente.
 
-**Opção A — arquivo de secrets do Streamlit**
+**Opção A — Streamlit secrets**
 
 Crie a pasta e o arquivo:
 
@@ -293,7 +357,9 @@ password = "SUA_SENHA_LOCAL"
 
 **Opção B — variáveis de ambiente**
 
-Copie `.env.example` para um arquivo `.env` e configure os valores localmente. O projeto não carrega automaticamente o arquivo `.env`; exporte as variáveis no terminal ou configure-as no ambiente em que a aplicação será executada:
+Configure as variáveis no terminal antes de iniciar a aplicação.
+
+macOS / Linux:
 
 ```bash
 export PGHOST=localhost
@@ -303,7 +369,7 @@ export PGUSER=postgres
 export PGPASSWORD='SUA_SENHA_LOCAL'
 ```
 
-No Windows PowerShell:
+Windows — PowerShell:
 
 ```powershell
 $env:PGHOST="localhost"
@@ -313,19 +379,21 @@ $env:PGUSER="postgres"
 $env:PGPASSWORD="SUA_SENHA_LOCAL"
 ```
 
-**Segurança:** nunca faça commit do arquivo `.streamlit/secrets.toml`, de arquivos `.env` ou de senhas. O repositório já ignora esses arquivos locais.
+O arquivo `.env.example` serve como referência de configuração. O projeto lê as variáveis de ambiente; não carrega automaticamente um arquivo `.env`.
+
+> **Segurança:** nunca faça commit de `.streamlit/secrets.toml`, arquivos `.env` ou senhas. Use apenas credenciais locais. Esses arquivos estão previstos no `.gitignore`.
 
 ### 8. Carregar os dados no PostgreSQL
 
-Depois de executar o notebook de preparação e criar a estrutura do banco, rode o script de carga:
+Com os CSVs processados em `data/processed/` e a estrutura do banco criada, execute:
 
 ```bash
 python src/carregar_postgresql.py
 ```
 
-O script valida os arquivos processados em `data/processed/`, verifica se as tabelas estão vazias para evitar uma segunda carga acidental e importa os dados para as tabelas do schema `olist`. Se `PGPASSWORD` não estiver definida, a senha será solicitada no terminal.
+O script verifica a existência dos 12 arquivos processados, confere seus cabeçalhos e quantidades de registros e realiza a carga no schema `olist`. Também interrompe a operação se detectar tabelas já preenchidas, evitando uma segunda carga acidental. Caso `PGPASSWORD` não esteja definida, a senha será solicitada no terminal.
 
-### 9. Executar a aplicação
+### 9. Iniciar a aplicação
 
 Com o banco criado, os dados carregados e a conexão configurada:
 
@@ -333,7 +401,11 @@ Com o banco criado, os dados carregados e a conexão configurada:
 streamlit run app/Home.py
 ```
 
-O Streamlit disponibilizará o endereço local no terminal, normalmente `http://localhost:8501`.
+O Streamlit exibirá no terminal o endereço local da aplicação, normalmente:
+
+```text
+http://localhost:8501
+```
 
 ## Documentação complementar
 
@@ -342,9 +414,10 @@ O Streamlit disponibilizará o endereço local no terminal, normalmente `http://
 - [Modelo ER, modelo relacional e normalização](docs/modelo_er_relacional_normalizacao.md)
 - [Validação do banco — Etapa 3](docs/validacao_banco_etapa3.md)
 - [Passo a passo PostgreSQL + DBeaver](docs/passo_a_passo_banco_postgresql_dbeaver.md)
-- [Preparação dos dados](notebooks/02_preparacao_dados.ipynb)
+- [Orientações para obter os dados](data/README.md)
+- [Notebook de preparação](notebooks/02_preparacao_dados.ipynb)
 - [Scripts SQL](sql/)
-- [Código-fonte](src/)
+- [Código-fonte da carga](src/)
 
 ## Equipe
 
@@ -354,7 +427,8 @@ Projeto desenvolvido por:
 - **Ayra**
 - **Maria Clara**
 
-Curso de Ciência de Dados para Negócios · Universidade Federal da Paraíba (UFPB)  
+**Universidade Federal da Paraíba (UFPB)**  
+Curso de Ciência de Dados para Negócios  
 Disciplina: Sistemas de Banco de Dados
 
 ## Fonte dos dados e créditos
