@@ -22,7 +22,7 @@ def fmt(x,c=0):
     if pd.isna(x): return "—"
     return f"{x:,.{c}f}".replace(",","X").replace(".",",").replace("X",".")
 def moeda(x): return "R$ "+fmt(x,2)
-def sec(t,e,r): st.divider(); st.subheader(t); st.caption(f"Eixo: {e} · Critério: {r}")
+def sec(t): st.divider(); st.subheader(t)
 def insight(t): st.markdown(f'<div class="insight-box"><b>Leitura do resultado</b><br>{t}</div>',unsafe_allow_html=True)
 try: d=carregar()
 except Exception as e: st.error("Não foi possível carregar o PostgreSQL."); st.exception(e); st.stop()
@@ -38,7 +38,7 @@ ic=iv.merge(pro[["product_id","product_category_name"]],on="product_id",how="lef
 ic=ic.merge(trad.drop_duplicates("product_category_name"),on="product_category_name",how="left",validate="many_to_one")
 ic["categoria"]=ic["product_category_name_english"].fillna(ic["product_category_name"]).fillna("Sem categoria")
 
-sec("P1 · Quais categorias de produtos geram mais receita?","Comercial","Preço dos itens sem frete; exclui cancelados e indisponíveis.")
+sec("Receita por categoria")
 p1=ic.groupby("categoria",as_index=False).agg(receita=("price","sum"),itens=("order_item_id","count"),pedidos=("order_id","nunique")).sort_values("receita",ascending=False)
 if len(p1):
  r=p1.iloc[0]; a,b,c=st.columns(3)
@@ -51,7 +51,7 @@ if len(p1):
  insight(f"{r.categoria} lidera a receita com {moeda(r.receita)} em {fmt(r.pedidos)} pedidos. Isso mede valor vendido, não margem: a base não contém custos.")
  with st.expander("Ranking completo"): st.dataframe(p1.rename(columns={"categoria":"Categoria","receita":"Receita (R$)","itens":"Itens vendidos","pedidos":"Pedidos"}),use_container_width=True,hide_index=True)
 
-sec("P2 · Quais vendedores apresentam maior volume de vendas?","Comercial","Receita, itens e pedidos distintos; exclui cancelados e indisponíveis.")
+sec("Desempenho dos vendedores")
 p2=iv.groupby("seller_id",as_index=False).agg(receita=("price","sum"),itens=("order_item_id","count"),pedidos=("order_id","nunique")).merge(ven[["seller_id","seller_city","seller_state"]],on="seller_id",how="left",validate="one_to_one").sort_values("receita",ascending=False)
 if len(p2):
  r=p2.iloc[0]; a,b,c=st.columns(3)
@@ -65,7 +65,7 @@ if len(p2):
  insight(f"O maior vendedor soma {moeda(r.receita)} e está em {r.seller_city}/{r.seller_state}. {sp} dos dez maiores por receita estão em SP. Volume financeiro não equivale a rentabilidade.")
  with st.expander("Ranking completo"): st.dataframe(p2.rename(columns={"seller_id":"Vendedor","seller_city":"Cidade","seller_state":"UF","receita":"Receita (R$)","itens":"Itens","pedidos":"Pedidos"}),use_container_width=True,hide_index=True)
 
-sec("P3 · Como os pedidos se distribuem por estado?","Comercial","Todos os status; UF do cliente.")
+sec("Distribuição dos pedidos por estado")
 pe=ped.merge(cli[["customer_id","customer_state"]],on="customer_id",how="left",validate="many_to_one")
 p3=pe.customer_state.fillna("Não informado").value_counts().rename_axis("UF").reset_index(name="pedidos")
 p3["participacao"]=100*p3.pedidos/p3.pedidos.sum()
@@ -79,7 +79,7 @@ if len(p3):
  insight(f"{r.UF} concentra {fmt(r.participacao,2)}% dos pedidos. A UF corresponde ao cliente, não ao vendedor, e descreve somente a distribuição desta base.")
  with st.expander("Todas as UFs"): st.dataframe(p3.rename(columns={"UF":"Estado","pedidos":"Pedidos","participacao":"Participação (%)"}),use_container_width=True,hide_index=True)
 
-sec("P4 · Qual é o tempo médio de entrega dos pedidos?","Logístico","Pedidos delivered com data real; entrega ao cliente menos data da compra.")
+sec("Tempo médio de entrega")
 ent=ped[(ped.order_status=="delivered")&ped.order_delivered_customer_date.notna()&ped.order_purchase_timestamp.notna()].copy()
 ent["dias"]=(ent.order_delivered_customer_date-ent.order_purchase_timestamp).dt.total_seconds()/86400
 ent["prazo"]=(ent.order_estimated_delivery_date-ent.order_purchase_timestamp).dt.total_seconds()/86400
@@ -96,7 +96,7 @@ if len(ent):
  insight(f"O tempo médio observado foi {fmt(med,2)} dias, diante de prazo médio estimado de {fmt(prazo,2)} dias. Variações estaduais podem refletir distância e composição dos pedidos.")
 else: st.warning("Sem pedidos entregues com datas válidas.")
 
-sec("P5 · Existe relação entre atrasos nas entregas e avaliações?","Satisfação","Pedidos entregues avaliados; nota média por pedido; atraso após a data estimada.")
+sec("Atrasos nas entregas e avaliações")
 notas=ava.dropna(subset=["review_score"]).groupby("order_id",as_index=False).agg(nota=("review_score","mean"))
 p5=ent.merge(notas,on="order_id",how="inner",validate="one_to_one").dropna(subset=["order_estimated_delivery_date"]).copy()
 if len(p5):
@@ -122,8 +122,8 @@ if len(p5):
 else: st.warning("Sem pedidos entregues com avaliação e data estimada.")
 
 st.divider()
-st.subheader("Análise complementar · Quais formas de pagamento são mais frequentes?")
-st.caption("Complemento exploratório da síntese inicial. Conta registros de pagamento, não pedidos únicos.")
+st.subheader("Formas de pagamento")
+st.caption("Frequência dos registros por modalidade. Um pedido pode ter mais de um registro de pagamento.")
 p6=pag.groupby("payment_type",as_index=False).agg(registros=("payment_sequential","count"),pedidos=("order_id","nunique")).sort_values("registros",ascending=False)
 if len(p6):
  r=p6.iloc[0]; a,b,c=st.columns(3)
