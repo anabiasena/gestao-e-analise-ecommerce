@@ -1,7 +1,7 @@
 from pathlib import Path
 import pandas as pd
 
-from database import consultar_df, garantir_coluna_status_produto
+from database import consultar_df
 
 
 # Caminho da pasta principal do projeto
@@ -15,8 +15,6 @@ def carregar_dados():
     Mantém os mesmos nomes de DataFrames utilizados pelas páginas do sistema,
     para preservar os filtros, indicadores e gráficos já implementados.
     """
-    garantir_coluna_status_produto()
-
     consultas = {
         "clientes": """
             SELECT
