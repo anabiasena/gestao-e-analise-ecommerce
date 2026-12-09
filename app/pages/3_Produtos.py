@@ -16,9 +16,6 @@ st.set_page_config(
     page_icon="📦",
     layout="wide"
 )
-
-aplicar_estilo_metricas()
-
 APP_DIR = Path(__file__).resolve().parents[1]
 
 if str(APP_DIR) not in sys.path:
@@ -168,6 +165,8 @@ section[data-testid="stSidebar"] hr {
     """,
     unsafe_allow_html=True
 )
+
+aplicar_estilo_metricas()
 
 
 # =========================================================
