@@ -86,7 +86,7 @@ if len(p2):
  b.metric("Receita do líder",moeda(r.receita),help=f"Valor integral: {moeda(r.receita)}")
  c.metric("Pedidos",fmt(r.pedidos),help=f"Pedidos distintos: {fmt(r.pedidos)}")
  f=px.bar(p2.head(10).sort_values("receita"),x="receita",y="seller_id",orientation="h",text="receita",title="10 vendedores com maior receita",labels={"receita":"Receita (R$)","seller_id":"Vendedor"},color_discrete_sequence=["#0647E8"])
- f.update_layout(margin=dict(l=10,r=20,t=55,b=15),yaxis_title=None); f.update_traces(hovertemplate="%{y}<br>Receita: R$ %{x:,.2f}<extra></extra>")
+ f.update_layout(margin=dict(l=10,r=48,t=55,b=15),yaxis_title=None); f.update_traces(texttemplate="R$ %{x:,.0f}",textposition="outside",cliponaxis=False,hovertemplate="%{y}<br>Receita: R$ %{x:,.2f}<extra></extra>")
  st.plotly_chart(estilizar_grafico(f),use_container_width=True,config={"displayModeBar":False})
  sp=int((p2.head(10).seller_state=="SP").sum())
  insight(f"O maior vendedor soma {moeda(r.receita)} e está em {r.seller_city}/{r.seller_state}. {sp} dos dez maiores por receita estão em SP. Volume financeiro não equivale a rentabilidade.")
@@ -137,7 +137,7 @@ if len(p5):
  b.metric("Nota no prazo",fmt(nv.get("No prazo",float("nan")),2),help="Média das notas dos pedidos no prazo.")
  c.metric("Nota com atraso",fmt(nv.get("Atrasado",float("nan")),2),help="Média das notas dos pedidos atrasados.")
  f=px.bar(pf,x="faixa",y="nota_media",text="nota_media",title="Nota média por faixa de atraso",labels={"faixa":"Faixa de atraso","nota_media":"Nota média"},color_discrete_sequence=["#0647E8"])
- f.update_traces(texttemplate="%{y:.2f}",textposition="outside",hovertemplate="%{x}<br>Nota média: %{y:.2f}<extra></extra>")
+ f.update_traces(texttemplate="%{y:.2f}",textposition="outside",cliponaxis=False,hovertemplate="%{x}<br>Nota média: %{y:.2f}<extra></extra>")
  f.update_layout(yaxis=dict(range=[0,5.5],title="Nota (1 a 5)"),xaxis_title=None,margin=dict(l=10,r=15,t=55,b=15))
  st.plotly_chart(estilizar_grafico(f),use_container_width=True,config={"displayModeBar":False})
  if "No prazo" in nv and "Atrasado" in nv:
