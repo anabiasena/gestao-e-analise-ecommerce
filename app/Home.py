@@ -7,9 +7,6 @@ import plotly.express as px
 import streamlit as st
 
 st.set_page_config(page_title="Olist | Gestão e Análise", page_icon="📊", layout="wide")
-
-aplicar_estilo_metricas()
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 APP_DIR = BASE_DIR / "app"
 if str(APP_DIR) not in sys.path:
@@ -38,6 +35,8 @@ div[data-testid="stMetric"] {background:white;border:1px solid #E5EAF3;border-ra
 div[data-testid="stMetricValue"] {color:#0647E8;font-weight:800}
 </style>
 """, unsafe_allow_html=True)
+
+aplicar_estilo_metricas()
 
 with st.sidebar:
     st.caption("Projeto acadêmico | UFPB")
