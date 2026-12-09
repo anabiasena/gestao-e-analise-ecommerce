@@ -8,12 +8,15 @@ import streamlit as st
 
 st.set_page_config(page_title="Olist | Gestão e Análise", page_icon="📊", layout="wide")
 
+aplicar_estilo_metricas()
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 APP_DIR = BASE_DIR / "app"
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
 from data_loader import carregar_dados
+from visual import aplicar_estilo_metricas
 from database import testar_conexao, executar, consultar_df
 
 LOGO_PATH = BASE_DIR / "assets" / "olist_logo_branco_2024 1.png"
