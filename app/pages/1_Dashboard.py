@@ -26,9 +26,6 @@ st.set_page_config(
     page_icon="📊",
     layout="wide"
 )
-
-aplicar_estilo_metricas()
-
 BASE_DIR = Path(__file__).resolve().parents[1]
 LOGO_PATH = BASE_DIR.parent / "assets" / "olist_logo_branco_2024 1.png"
 
@@ -211,6 +208,8 @@ section[data-testid="stSidebar"] hr {
     """,
     unsafe_allow_html=True,
 )
+
+aplicar_estilo_metricas()
 
 
 # =========================================================
