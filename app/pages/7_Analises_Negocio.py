@@ -132,7 +132,7 @@ if len(p6):
  c.metric("Pedidos associados",fmt(r.pedidos),help=f"Pedidos distintos: {fmt(r.pedidos)}")
  f=px.bar(p6,x="payment_type",y="registros",text="registros",title="Frequência das modalidades de pagamento",labels={"payment_type":"Modalidade","registros":"Registros"},color_discrete_sequence=["#1765F5"])
  f.update_layout(margin=dict(l=10,r=15,t=55,b=15),xaxis_title=None); st.plotly_chart(f,use_container_width=True,config={"displayModeBar":False})
- leitura(f"{r.payment_type} é a modalidade com mais registros ({fmt(r.registros)}). Um pedido pode ter mais de um registro de pagamento.")
+ insight(f"{r.payment_type} é a modalidade com mais registros ({fmt(r.registros)}). Um pedido pode ter mais de um registro de pagamento.")
 
 st.divider()
 st.subheader("Validações e limites de interpretação")
