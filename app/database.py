@@ -83,6 +83,11 @@ def consultar_df(comando, parametros=None):
 
 
 def executar(comando, parametros=None):
+    # OLIST_AUTH_START: defesa no servidor, além de botões desabilitados.
+    from auth import usuario_admin
+    if not usuario_admin():
+        raise PermissionError("Apenas administradores podem modificar o banco de dados.")
+    # OLIST_AUTH_END
     with obter_conexao() as conexao:
         with conexao:
             with conexao.cursor() as cursor:
