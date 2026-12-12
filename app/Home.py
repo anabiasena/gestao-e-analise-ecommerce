@@ -11,6 +11,11 @@ APP_DIR = BASE_DIR / "app"
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
+# OLIST_AUTH_START
+from auth import exigir_login, usuario_admin
+exigir_login(pagina_inicial=True)
+# OLIST_AUTH_END
+
 from data_loader import carregar_dados
 from visual import aplicar_estilo_metricas
 from database import testar_conexao, executar, consultar_df
@@ -67,7 +72,7 @@ with titulo:
     st.subheader("Produtos")
     st.caption("Visualize e gerencie os produtos diretamente pela página inicial.")
 with acao:
-    if st.button("＋ Novo produto", type="primary", use_container_width=True):
+    if st.button("＋ Novo produto", type="primary", use_container_width=True, disabled=not usuario_admin()):
         st.session_state["home_acao_produto"] = "novo"
 
 busca, categoria_col, limite_col = st.columns([2, 2, 1])
@@ -113,10 +118,10 @@ for _, produto in visiveis.iterrows():
     if b1.button("👁️", key=f"home_ver_{pid}", help="Visualizar produto"):
         st.session_state["home_acao_produto"] = "ver"
         st.session_state["home_produto_id"] = pid
-    if b2.button("✏️", key=f"home_editar_{pid}", help="Editar produto"):
+    if b2.button("✏️", key=f"home_editar_{pid}", help="Editar produto", disabled=not usuario_admin()):
         st.session_state["home_acao_produto"] = "editar"
         st.session_state["home_produto_id"] = pid
-    if b3.button("🗑️", key=f"home_excluir_{pid}", help="Excluir produto"):
+    if b3.button("🗑️", key=f"home_excluir_{pid}", help="Excluir produto", disabled=not usuario_admin()):
         st.session_state["home_acao_produto"] = "excluir"
         st.session_state["home_produto_id"] = pid
 

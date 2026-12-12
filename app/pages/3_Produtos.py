@@ -21,6 +21,11 @@ APP_DIR = Path(__file__).resolve().parents[1]
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
+# OLIST_AUTH_START
+from auth import exigir_login, usuario_admin
+exigir_login(pagina_inicial=False)
+# OLIST_AUTH_END
+
 from data_loader import carregar_dados
 from visual import aplicar_estilo_metricas
 from database import executar
@@ -450,6 +455,7 @@ with st.expander("＋ Cadastrar novo produto"):
         cadastrar = st.form_submit_button(
             "Cadastrar produto",
             type="primary",
+            disabled=not usuario_admin(),
             use_container_width=True
         )
 
@@ -836,12 +842,14 @@ else:
         with a1:
             editar = st.button(
                 "✏️ Editar produto",
+                disabled=not usuario_admin(),
                 use_container_width=True
             )
 
         with a2:
             excluir = st.button(
                 "🗑️ Excluir produto",
+                disabled=not usuario_admin(),
                 use_container_width=True
             )
 
