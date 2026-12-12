@@ -26,7 +26,7 @@ from auth import exigir_login, usuario_admin
 exigir_login(pagina_inicial=False)
 # OLIST_AUTH_END
 
-from data_loader import carregar_dados
+from data_loader import carregar_dados_produtos
 from visual import aplicar_estilo_metricas
 from database import executar
 
@@ -190,9 +190,9 @@ st.markdown(
 # CARREGAMENTO DOS DADOS
 # =========================================================
 
-@st.cache_data(show_spinner="Carregando produtos...")
-def obter_dados(versao_cache="status_produto_v2"):
-    return carregar_dados()
+@st.cache_data(ttl=300, show_spinner="Carregando produtos...")
+def obter_dados(versao_cache="produtos_neon_v3"):
+    return carregar_dados_produtos()
 
 
 st.title("Gestão de Produtos")
