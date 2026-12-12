@@ -7,6 +7,8 @@ import streamlit as st
 st.set_page_config(page_title="Olist | Análises de Negócio",page_icon="📈",layout="wide")
 APP=Path(__file__).resolve().parents[1]
 if str(APP) not in sys.path: sys.path.insert(0,str(APP))
+from auth import exigir_login
+exigir_login(pagina_inicial=False)
 from data_loader import carregar_dados
 from visual import aplicar_estilo_metricas
 logo=APP.parent/"assets"/"olist_logo_branco_2024 1.png"
