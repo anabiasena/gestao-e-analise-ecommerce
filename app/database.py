@@ -15,13 +15,24 @@ def _configuracao():
             "dbname": secrets.get("dbname", "gestao_ecommerce"),
             "user": secrets.get("user"),
             "password": secrets.get("password"),
+            "sslmode": secrets.get("sslmode"),
+            # As consultas da aplicação usam os nomes das tabelas sem
+            # prefixar o schema. Definimos o search_path em cada conexão.
+            "options": secrets.get(
+                "options", "-c search_path=olist,public"
+            ),
         }
     except Exception:
         pass
 
     env = {
-        "host": "PGHOST", "port": "PGPORT", "dbname": "PGDATABASE",
-        "user": "PGUSER", "password": "PGPASSWORD",
+        "host": "PGHOST",
+        "port": "PGPORT",
+        "dbname": "PGDATABASE",
+        "user": "PGUSER",
+        "password": "PGPASSWORD",
+        "sslmode": "PGSSLMODE",
+        "options": "PGOPTIONS",
     }
     for key, name in env.items():
         if os.getenv(name):
@@ -31,6 +42,11 @@ def _configuracao():
     config.setdefault("port", 5432)
     config.setdefault("dbname", "gestao_ecommerce")
     config.setdefault("user", "postgres")
+    config.setdefault("options", "-c search_path=olist,public")
+
+    # Remove parâmetros opcionais vazios para não sobrescrever padrões
+    # do driver com None.
+    config = {key: value for key, value in config.items() if value is not None}
 
     if not config.get("password"):
         raise ValueError(
