@@ -94,9 +94,9 @@ with st.sidebar:
     st.caption("Projeto acadêmico | UFPB")
 st.markdown('<div class="topbar">ADMIN PANEL | GESTÃO E ANÁLISE</div>', unsafe_allow_html=True)
 
-@st.cache_data(show_spinner="Carregando os dados do e-commerce...")
+@st.cache_data(ttl=300, show_spinner="Carregando os dados do e-commerce...")
 def obter_dados():
-    return carregar_dados()
+    return carregar_dados(("clientes", "pedidos", "itens_pedido"))
 
 def carregar_com_tratamento():
     try:
