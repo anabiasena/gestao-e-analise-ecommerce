@@ -372,7 +372,7 @@ for perfil in ("admin", "visitante"):
     digest = hashlib.pbkdf2_hmac(
         "sha256", senha.encode("utf-8"), bytes.fromhex(sal), 600000
     ).hex()
-    print(f"\\n[auth.{perfil}]")
+    print()\n    print(f"[auth.{perfil}]")
     print(f'usuario = "{usuario}"')
     print(f'senha_hash = "pbkdf2_sha256$600000${sal}${digest}"')
 PY
