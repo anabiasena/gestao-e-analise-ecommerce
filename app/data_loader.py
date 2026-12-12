@@ -8,7 +8,7 @@ from database import consultar_df
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-def carregar_dados():
+def carregar_dados(tabelas=None):
     """
     Carrega os dados diretamente do PostgreSQL (schema olist).
 
@@ -103,7 +103,8 @@ def carregar_dados():
     dados = {}
 
     for nome, comando in consultas.items():
-        dados[nome] = consultar_df(comando)
+        if tabelas is None or nome in tabelas:
+            dados[nome] = consultar_df(comando)
 
     # Garante tipos datetime para as colunas utilizadas nos filtros e cálculos.
     colunas_data_pedidos = [
@@ -114,20 +115,22 @@ def carregar_dados():
         "order_estimated_delivery_date"
     ]
 
-    for coluna in colunas_data_pedidos:
-        dados["pedidos"][coluna] = pd.to_datetime(
-            dados["pedidos"][coluna], errors="coerce"
+    if "pedidos" in dados:
+        for coluna in colunas_data_pedidos:
+            dados["pedidos"][coluna] = pd.to_datetime(
+                dados["pedidos"][coluna], errors="coerce"
+            )
+
+    if "itens_pedido" in dados:
+        dados["itens_pedido"]["shipping_limit_date"] = pd.to_datetime(
+            dados["itens_pedido"]["shipping_limit_date"], errors="coerce"
         )
 
-    for coluna in ["shipping_limit_date"]:
-        dados["itens_pedido"][coluna] = pd.to_datetime(
-            dados["itens_pedido"][coluna], errors="coerce"
-        )
-
-    for coluna in ["review_creation_date", "review_answer_timestamp"]:
-        dados["avaliacoes"][coluna] = pd.to_datetime(
-            dados["avaliacoes"][coluna], errors="coerce"
-        )
+    if "avaliacoes" in dados:
+        for coluna in ["review_creation_date", "review_answer_timestamp"]:
+            dados["avaliacoes"][coluna] = pd.to_datetime(
+                dados["avaliacoes"][coluna], errors="coerce"
+            )
 
     return dados
 
