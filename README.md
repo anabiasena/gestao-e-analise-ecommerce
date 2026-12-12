@@ -355,6 +355,31 @@ user = "postgres"
 password = "SUA_SENHA_LOCAL"
 ```
 
+A autenticação da aplicação também utiliza esse mesmo arquivo. Acrescente as seções `[auth.admin]` e `[auth.visitante]` ao `secrets.toml`. Cada conta precisa ter um nome de usuário e um hash de senha PBKDF2-SHA256; não armazene senhas em texto puro.
+
+Para gerar os hashes localmente, execute o script abaixo no terminal. Ele solicita os nomes de usuário e as senhas sem exibi-las e imprime os blocos TOML que devem ser copiados para o arquivo:
+
+```bash
+python - <<'PY'
+import getpass
+import hashlib
+import secrets
+
+for perfil in ("admin", "visitante"):
+    usuario = input(f"Usuário para {perfil}: ").strip()
+    senha = getpass.getpass(f"Senha para {perfil}: ")
+    sal = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", senha.encode("utf-8"), bytes.fromhex(sal), 600000
+    ).hex()
+    print(f"\\n[auth.{perfil}]")
+    print(f'usuario = "{usuario}"')
+    print(f'senha_hash = "pbkdf2_sha256$600000${sal}${digest}"')
+PY
+```
+
+O arquivo completo deve conter as três seções: `[postgresql]`, `[auth.admin]` e `[auth.visitante]`. Os nomes de usuário são definidos por cada equipe; não reutilize as credenciais de exemplo deste projeto.
+
 **Opção B — variáveis de ambiente**
 
 Configure as variáveis no terminal antes de iniciar a aplicação.
