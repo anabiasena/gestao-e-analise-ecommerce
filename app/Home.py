@@ -16,7 +16,7 @@ from auth import exigir_login, usuario_admin
 exigir_login(pagina_inicial=True)
 # OLIST_AUTH_END
 
-from data_loader import carregar_dados
+from data_loader import carregar_dados_produtos
 from visual import aplicar_estilo_metricas
 from database import testar_conexao, executar, consultar_df
 
@@ -49,19 +49,24 @@ st.markdown('<div class="topbar">OLIST | SISTEMA DE GESTÃO E ANÁLISE</div>', u
 st.title("Gestão de produtos")
 st.markdown('<p class="muted">Visualize, cadastre, edite e exclua produtos do catálogo.</p>', unsafe_allow_html=True)
 
-def carregar_tela():
-    info_local = testar_conexao()
-    dados_local = carregar_dados()
-    return info_local, dados_local
+@st.cache_data(ttl=300, show_spinner="Carregando catálogo de produtos...")
+def obter_produtos():
+    return carregar_dados_produtos()["produtos"]
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def obter_info_conexao():
+    return testar_conexao()
+
 
 try:
-    info, dados = carregar_tela()
+    info = obter_info_conexao()
+    produtos = obter_produtos().copy()
 except Exception as erro:
     st.error("Não foi possível carregar os dados do PostgreSQL. Verifique a conexão e as credenciais.")
     st.code(str(erro))
     st.stop()
 
-produtos = dados["produtos"].copy()
 
 # =========================================================
 # GERENCIAMENTO RÁPIDO DE PRODUTOS
