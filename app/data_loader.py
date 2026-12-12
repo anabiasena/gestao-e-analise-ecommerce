@@ -132,6 +132,33 @@ def carregar_dados():
     return dados
 
 
+def carregar_dados_produtos():
+    """
+    Carrega somente produtos e categorias, sem consultar as demais tabelas.
+    Essa função é usada nas telas de gestão de produtos.
+    """
+    return {
+        "produtos": consultar_df("""
+            SELECT
+                product_id,
+                product_category_name,
+                product_name_lenght,
+                product_description_lenght,
+                product_photos_qty,
+                product_weight_g,
+                product_length_cm,
+                product_height_cm,
+                product_width_cm,
+                product_ativo
+            FROM olist.produtos
+        """),
+        "traducao_categorias": consultar_df("""
+            SELECT product_category_name, product_category_name_english
+            FROM olist.categorias
+        """),
+    }
+
+
 def gerar_resumo(dados):
     """
     Retorna a quantidade de registros e colunas de cada DataFrame carregado.
