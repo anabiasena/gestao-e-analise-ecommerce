@@ -6,10 +6,12 @@ import streamlit as st
 APP_DIR = Path(__file__).resolve().parents[1]
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
+from auth import exigir_login
 from data_loader import carregar_dados
 from visual import aplicar_estilo_metricas
 
 st.set_page_config(page_title="Olist | Gestão", page_icon="📊", layout="wide")
+exigir_login(pagina_inicial=False)
 BASE_DIR = Path(__file__).resolve().parents[1]
 LOGO_PATH = BASE_DIR.parent / "assets" / "olist_logo_branco_2024 1.png"
 
